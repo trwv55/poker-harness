@@ -257,7 +257,9 @@ async def test_tool_literal_current_owner_quote_guard_and_no_chart_fallback(db):
     assert 'явно написанная' in await tool(opponent_position='BB',street=Street.PREFLOP,hands='22',mode='literal')
     flop=await tool(opponent_position='BB',street=Street.FLOP,hands='QQ+,AK',mode='literal')
     assert not isinstance(flop,str)
-    assert state.results[-1].literal_equity is not None
+    last=state.results[-1]
+    assert isinstance(last,EquityVsRangeResult)
+    assert last.literal_equity is not None
     output=await tool(opponent_position='BB',street=Street.PREFLOP,hands='qq+, ak',mode='literal')
     assert not isinstance(output,str)
     assert state.narrowings==[]
@@ -283,8 +285,6 @@ async def test_tool_malformed_literal_requires_correction_without_using_a_previo
 
 
 async def test_synthetic_gg_hand_history_runs_literal_turn_through_the_agent(db_factory):
-    from textwrap import dedent
-
     from pydantic_ai.models.function import FunctionModel
 
     from harness.agent.history import (
@@ -304,55 +304,10 @@ async def test_synthetic_gg_hand_history_runs_literal_turn_through_the_agent(db_
     from harness.platform.llm import LLM
     from harness.presentation.messages import agent_turn_msg
     from tests.test_agent import _TurnScript
+    from tests.test_hh_parser import SYNTHETIC_LITERAL_HH
     from tests.test_question_routing import _TEST_CFG, _scope
 
-    hh=dedent("""\
-        Poker Hand #SYNTH-LITERAL-1: Tournament #900001, Synthetic $0 Hold'em No Limit - Level1(50/100(0)) - 2026/11/28 12:00:00
-        Table 'synthetic' 6-max Seat #4 is the button
-        Seat 1: P1 (5,000 in chips)
-        Seat 2: P2 (5,000 in chips)
-        Seat 3: P3 (5,000 in chips)
-        Seat 4: Hero (5,000 in chips)
-        Seat 5: P5 (5,000 in chips)
-        Seat 6: P6 (5,000 in chips)
-        P5: posts small blind 50
-        P6: posts big blind 100
-        *** HOLE CARDS ***
-        Dealt to P1
-        Dealt to P2
-        Dealt to P3
-        Dealt to Hero [Kd Tc]
-        Dealt to P5
-        Dealt to P6
-        P1: folds
-        P2: folds
-        P3: folds
-        Hero: raises 200 to 250
-        P5: folds
-        P6: calls 150
-        *** FLOP *** [Qc 7d 2s]
-        P6: checks
-        Hero: bets 160
-        P6: calls 160
-        *** TURN *** [Qc 7d 2s] [9h]
-        P6: checks
-        Hero: checks
-        *** RIVER *** [Qc 7d 2s 9h] [3c]
-        P6: checks
-        Hero: checks
-        P6: shows [As Ah]
-        Hero: shows [Kd Tc]
-        P6 collected 870 from pot
-        *** SUMMARY ***
-        Total pot 870 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
-        Board [Qc 7d 2s 9h 3c]
-        Seat 1: P1 folded before Flop
-        Seat 2: P2 folded before Flop
-        Seat 3: P3 folded before Flop
-        Seat 4: Hero (button) showed [Kd Tc] and lost
-        Seat 5: P5 (small blind) folded before Flop
-        Seat 6: P6 (big blind) showed [As Ah] and won (870)
-        """)
+    hh=SYNTHETIC_LITERAL_HH
 
     async with db_factory() as db:
         player_id,session_id,trace_id=await _scope(db,45120)
@@ -413,7 +368,7 @@ async def test_synthetic_gg_hand_history_runs_literal_turn_through_the_agent(db_
         stale.user_literal_ranges=user_literal_ranges([question])
         stale.literal_required=True
         stale.discussion_session_id=session_id
-        equity_tool=next(tool.function for tool in tools_for(db,player_id,session_id,stale)
+        equity_tool: Any=next(tool.function for tool in tools_for(db,player_id,session_id,stale)
             if tool.name=='equity_vs_range')
         refusal=await equity_tool(opponent_position='BB',street=Street.TURN,
             hands='AA, 99:0.5',mode='literal')
@@ -516,8 +471,10 @@ async def test_persisted_vision_two_followups_use_exact_context_and_literal_tool
             history=load_history(dump_history(second.saved_messages(None))),context=context,
             analysis_id=state.last_analysis_id,system_prompt='Синтетический системный промпт')
         assert third.state=='numbers'
-        assert third.results[0].range_source=='user_literal'
-        assert third.results[0].preflop_equity is not None
-        assert third.results[0].literal_equity is None
+        third_result=third.results[0]
+        assert isinstance(third_result,EquityVsRangeResult)
+        assert third_result.range_source=='user_literal'
+        assert third_result.preflop_equity is not None
+        assert third_result.literal_equity is None
         assert await db.scalar(text('select count(*) from hands'))==1
         assert await db.scalar(text('select count(*) from analyses'))==1

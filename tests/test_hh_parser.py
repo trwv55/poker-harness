@@ -56,6 +56,59 @@ Seat 7: 5553a2cd showed [Js Ah] and won (20,391) with a straight, Ace to Ten
 Seat 8: 95b4992 folded before Flop
 """
 
+
+# Синтетическая раздача для literal-режима (`tests/test_followup_literal.py`).
+# Лежит здесь, а не рядом со своим тестом, потому что в публичном репозитории
+# образец руки разрешён только этому файлу и парсеру: `.githooks/pre-push`
+# пропускает маркер `Poker Hand #` по allowlist (`docs/publishing-policy.md`).
+# Рука выдумана целиком (`Synthetic $0`), настоящих HH здесь нет.
+SYNTHETIC_LITERAL_HH = """Poker Hand #SYNTH-LITERAL-1: Tournament #900001, Synthetic $0 Hold'em No Limit - Level1(50/100(0)) - 2026/11/28 12:00:00
+Table 'synthetic' 6-max Seat #4 is the button
+Seat 1: P1 (5,000 in chips)
+Seat 2: P2 (5,000 in chips)
+Seat 3: P3 (5,000 in chips)
+Seat 4: Hero (5,000 in chips)
+Seat 5: P5 (5,000 in chips)
+Seat 6: P6 (5,000 in chips)
+P5: posts small blind 50
+P6: posts big blind 100
+*** HOLE CARDS ***
+Dealt to P1
+Dealt to P2
+Dealt to P3
+Dealt to Hero [Kd Tc]
+Dealt to P5
+Dealt to P6
+P1: folds
+P2: folds
+P3: folds
+Hero: raises 200 to 250
+P5: folds
+P6: calls 150
+*** FLOP *** [Qc 7d 2s]
+P6: checks
+Hero: bets 160
+P6: calls 160
+*** TURN *** [Qc 7d 2s] [9h]
+P6: checks
+Hero: checks
+*** RIVER *** [Qc 7d 2s 9h] [3c]
+P6: checks
+Hero: checks
+P6: shows [As Ah]
+Hero: shows [Kd Tc]
+P6 collected 870 from pot
+*** SUMMARY ***
+Total pot 870 | Rake 0 | Jackpot 0 | Bingo 0 | Fortune 0 | Tax 0
+Board [Qc 7d 2s 9h 3c]
+Seat 1: P1 folded before Flop
+Seat 2: P2 folded before Flop
+Seat 3: P3 folded before Flop
+Seat 4: Hero (button) showed [Kd Tc] and lost
+Seat 5: P5 (small blind) folded before Flop
+Seat 6: P6 (big blind) showed [As Ah] and won (870)
+"""
+
 def test_parse_sample_hand():
     h = parse_hand(SAMPLE, source_ref="daily-classic-146.txt")
     assert h.hand_no == "TM6316081388" and h.tournament_id == "306148954"
