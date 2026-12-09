@@ -463,11 +463,11 @@ async def test_persisted_vision_two_followups_use_exact_context_and_literal_tool
         assert f'{equity_pct:g}%' in shown.text and '(допущение)' in shown.text
         repeat_script=_TurnScript([
             ([('equity_vs_range',{'opponent_position':'BB','street':'preflop',
-                'hands':'QQ+, AK','mode':'literal'})], 'Эквити против этого диапазона рассчитано.'),
+                'hands':'QQ+, AK','mode':'literal'})], 'Эквити против этого диапазона рассчитано (допущение).'),
         ])
         repeat_llm=LLM(_TEST_CFG,intake.db_factory,model_override=FunctionModel(repeat_script))
         third=await run_agent_turn(db,repeat_llm,player_id=job.player_id,session_id=job.session_id,
-            trace_id=trace_id,text='А до флопа против того же диапазона BB?',
+            trace_id=trace_id,text='А до флопа какое эквити против того же диапазона BB?',
             history=load_history(dump_history(second.saved_messages(None))),context=context,
             analysis_id=state.last_analysis_id,system_prompt='Синтетический системный промпт')
         assert third.state=='numbers'
