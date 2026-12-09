@@ -518,12 +518,49 @@ async def _equity_vs_range(
         if opponent is None or opponent.label == hand.hero_label:
             raise ValueError('opponent position absent or belongs to hero')
         hero = hero_cards(hand)
-        combos = live_combos(literal, hero)
+        if len(hero) != 2 or len(set(hero)) != 2:
+            raise ValueError('для расчёта нужны две известные разные карты героя')
+        board_cards_by_street = {
+            Street.FLOP: 3,
+            Street.TURN: 1,
+            Street.RIVER: 1,
+        }
+        visible_streets = list(Street)[1 : list(Street).index(params.street) + 1]
+        for street in visible_streets:
+            expected = board_cards_by_street[street]
+            actual = len(hand.boards.get(street, []))
+            if actual != expected:
+                name = {
+                    Street.FLOP: 'флопе',
+                    Street.TURN: 'тёрне',
+                    Street.RIVER: 'ривере',
+                }[street]
+                raise ValueError(
+                    f'некорректный борд: на {name} должно быть {expected} карт, найдено {actual}'
+                )
+        try:
+            board = board_at(hand, params.street)
+        except RangeRefused as exc:
+            raise ValueError(str(exc)) from exc
+        expected_board_size = {Street.PREFLOP: 0, Street.FLOP: 3, Street.TURN: 4, Street.RIVER: 5}[
+            params.street
+        ]
+        if len(board) != expected_board_size:
+            raise ValueError(
+                f'некорректный борд: для {params.street.value} нужно '
+                f'{expected_board_size} карт, найдено {len(board)}'
+            )
+        if len({*hero, *board}) != len(hero) + len(board):
+            raise ValueError('карты героя и открытый борд пересекаются')
+        combos = live_combos(literal, [*hero, *board])
         if combos <= 0:
             raise ValueError('literal range has no live combinations')
+        equity = await _cached_range_equity(db, hero, literal, board)
         return EquityVsRangeResult(calc=params.calc, opponent_position=params.opponent_position,
             street=params.street, range_text=to_notation(literal), live_combos=combos,
-            range_source='user_literal', preflop_equity=await _cached_range_equity(db, hero, literal, []))
+            range_source='user_literal',
+            preflop_equity=equity if params.street is Street.PREFLOP else None,
+            literal_equity=equity if params.street is not Street.PREFLOP else None)
     spot = await asyncio.to_thread(
         equity_spot, hand, params.opponent_position, params.street, params.hands,
         added=params.added, prior=params.prior, named=params.player_classes,

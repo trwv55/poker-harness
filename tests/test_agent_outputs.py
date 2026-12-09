@@ -508,6 +508,18 @@ def test_the_preflop_equity_digest_prints_one_number():
     assert "по категориям суженного" not in digest.text
 
 
+def test_the_literal_postflop_digest_prints_one_weighted_range_equity():
+    result=equity_result(
+        range_source="user_literal",street=Street.TURN,range_text="AA, 99:0.5",live_combos=6.0,
+        preflop_equity=None,literal_equity=0.425,layout=[],
+    )
+    digest=agent_digest(result)
+    assert "Явный диапазон пользователя (допущение): пара тузов, пара девяток (50%)." in digest.text
+    assert "Эквити вашей руки при вскрытии на тёрн против заданного вами диапазона BB " \
+        "(пара тузов, пара девяток (50%)) ≈ 42.5% (допущение)." in digest.text
+    assert {50.0,42.5} <= digest.allowed
+
+
 def test_the_river_after_a_checked_turn_names_the_flop_narrowing():
     text = agent_digest(range_result(street=Street.RIVER, layout_of="flop_turn_checked",
                                      layout=layout_result().layout)).text

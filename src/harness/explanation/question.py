@@ -608,7 +608,7 @@ def _agent_equity_lines(result: EquityVsRangeResult, book: NumberBook) -> list[s
             (f"Явный диапазон пользователя (допущение): {_range_text(result.range_text, book)}. "
              "Веса взяты из записи пользователя; без указанного веса — все комбо класса, не частоты чарта."),
             f"Живых комбо с указанными весами: {book.prose(f'{result.live_combos:g}')}.",
-            *_preflop_lines(result, book)]
+            *_literal_equity_lines(result, book)]
     player = [cls for cls in result.added if cls not in result.agent_added]
     named = _range_text(", ".join(player), book)
     added = [f"Добавлено по вашей просьбе: {named} — по чарту их здесь нет."] if player else []
@@ -639,6 +639,23 @@ def _preflop_lines(result: EquityVsRangeResult, book: NumberBook) -> list[str]:
         return []
     share = book.pct(100.0 * result.preflop_equity, trim=True)
     return [f"Эквити вашей руки при вскрытии (до флопа категорий нет): {share}%."]
+
+
+def _literal_equity_lines(result: EquityVsRangeResult, book: NumberBook) -> list[str]:
+    """Одно общее эквити literal-диапазона на запрошенной улице."""
+    total = result.literal_equity
+    if total is None:
+        total = result.preflop_equity
+    if total is None:
+        return []
+    share = book.pct(100.0 * total)
+    return [
+        (
+            f"Эквити вашей руки при вскрытии на {_STREET_WORD[result.street]} против "
+            f"заданного вами диапазона {result.opponent_position} "
+            f"({_range_text(result.range_text, book)}) ≈ {share}% (допущение)."
+        )
+    ]
 
 
 _KEPT_OF: dict[str, str] = {

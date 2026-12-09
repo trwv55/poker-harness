@@ -527,12 +527,14 @@ class OpponentRangeResult(BaseModel):
 
 
 class EquityVsRangeResult(BaseModel):
-    """Сужение диапазона соперника агентом и эквити героя по его категориям — зона
-    `assuming`: mode user_literal — явные веса пользователя, только префлоп;
-    chart_narrowing — допущение агента, классы — подмножество стартового с долями
-    чарта. После флопа одного общего эквити нет (спека 2026-10-24, §14): `layout` —
-    раскладка суженного по категориям на борде с эквити против каждой. До флопа категорий
-    нет, и `preflop_equity` — одно эквити против суженного (§14.11)."""
+    """Эквити героя против диапазона в зоне `assuming`.
+
+    `user_literal` хранит явные веса пользователя: до флопа общее эквити лежит в
+    `preflop_equity`, на постфлопе — в `literal_equity`. `chart_narrowing` хранит
+    сужение агента с весами чарта; до флопа у него одно общее эквити, а после флопа
+    — раскладка суженного по категориям на борде с эквити против каждой. Общее
+    эквити результата занимает не больше одного из двух полей.
+    """
 
     calc: CalcName
     opponent_position: str
@@ -554,6 +556,23 @@ class EquityVsRangeResult(BaseModel):
     # Раскладка суженного (оставленные и добавленные классы) с эквити по категориям.
     layout: list[CategoryGroup] = []
     preflop_equity: float | None = None
+    literal_equity: float | None = Field(default=None, ge=0.0, le=1.0)
+
+    @model_validator(mode="after")
+    def validate_single_total_equity(self) -> EquityVsRangeResult:
+        if self.preflop_equity is not None and self.literal_equity is not None:
+            raise ValueError("only one total equity field may be populated")
+        if self.range_source == "user_literal":
+            if self.street is Street.PREFLOP:
+                if self.preflop_equity is None or self.literal_equity is not None:
+                    raise ValueError("preflop user_literal results require preflop_equity only")
+            elif self.literal_equity is None or self.preflop_equity is not None:
+                raise ValueError("postflop user_literal results require literal_equity only")
+        if self.literal_equity is not None and (
+            self.range_source != "user_literal" or self.street is Street.PREFLOP
+        ):
+            raise ValueError("literal_equity is only valid for postflop user_literal results")
+        return self
 
 
 class HeroFrequencyParams(BaseModel):
@@ -672,8 +691,6 @@ class EquityVsRangeParams(BaseModel):
         if self.mode == 'literal':
             if not self.literal_source or self.analysis_id <= 0:
                 raise ValueError('literal requires an owned analysis and explicit user range')
-            if self.street is not Street.PREFLOP:
-                raise ValueError('Literal диапазон поддержан только до флопа; чартовая замена не выполняется.')
             if self.added or self.added_reason or self.prior or self.reset or self.kept_classes or self.kept_agent:
                 raise ValueError('literal range cannot mix chart narrowing/history/added parameters')
         elif self.literal_source is not None:

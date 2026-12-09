@@ -2724,6 +2724,38 @@ def test_agent_numbers_print_the_preflop_equity():
     )
 
 
+def test_agent_numbers_print_literal_equity_with_street_weights_and_zero():
+    from harness.contracts import Street
+    from harness.presentation import agent_turn_msg
+    from tests.test_agent_outputs import equity_result
+
+    result=equity_result(
+        range_source="user_literal",street=Street.TURN,range_text="AA, 99:0.5",live_combos=6.0,
+        preflop_equity=None,literal_equity=0.0,layout=[],
+    )
+    msg=agent_turn_msg("numbers",None,[result],from_context=True,job_id=7)
+    assert "Посчитано: эквити руки против заданного диапазона." in msg.text
+    assert (
+        "Эквити вашей руки при вскрытии на Тёрн против заданного вами диапазона BB "
+        "(AA, 99:0.5), веса из записи пользователя: 0% (допущение)." in msg.text
+    )
+    assert "суженного по линии" not in msg.text
+
+
+def test_agent_numbers_print_a_fractional_postflop_literal_equity():
+    from harness.contracts import Street
+    from harness.presentation import agent_turn_msg
+    from tests.test_agent_outputs import equity_result
+
+    result=equity_result(
+        range_source="user_literal",street=Street.RIVER,range_text="AA, 99:0.5",live_combos=6.0,
+        preflop_equity=None,literal_equity=0.425,layout=[],
+    )
+    msg=agent_turn_msg("numbers",None,[result],from_context=True,job_id=7)
+    assert "на Ривер против заданного вами диапазона BB" in msg.text
+    assert "веса из записи пользователя: 42.5% (допущение)." in msg.text
+
+
 def test_the_agent_list_names_the_range_calculations_and_ask_does_not():
     from harness.presentation import agent_refusal_msg, question_refusal_msg
 

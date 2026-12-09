@@ -60,6 +60,7 @@ __all__ = [
     "frequency_numbers",
     "hand_boundary",
     "hand_player_texts",
+    "literal_equity_numbers_in",
     "load_history",
     "merged_requests",
     "narrowings_in",
@@ -428,15 +429,22 @@ def preflop_equity_numbers_in(messages: Sequence[ModelMessage]) -> frozenset[flo
     )
 
 
+def literal_equity_numbers_in(messages: Sequence[ModelMessage]) -> frozenset[float]:
+    """Общее эквити против диапазона игрока, в процентах, из истории ходов."""
+    return frozenset(
+        float(n) for meta in _metadata(messages) for n in meta.get("literal_equity", [])
+    )
+
+
 def non_equity_numbers_in(messages: Sequence[ModelMessage]) -> frozenset[float]:
-    """Числа выходов расчётов, кроме эквити (`equity`, `preflop_equity`): с ними
-    совпавшая доля под правило эквити не подпадает (§14.11)."""
+    """Числа выходов кроме всех видов эквити, включая literal-эквити (§14.11)."""
     return frozenset(
         float(n)
         for meta in _metadata(messages)
         for n in set(meta.get("allowed", []))
         - set(meta.get("equity", []))
         - set(meta.get("preflop_equity", []))
+        - set(meta.get("literal_equity", []))
     )
 
 

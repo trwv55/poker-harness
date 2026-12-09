@@ -1,0 +1,29 @@
+{
+  "description": "Send python_agent runs to local Tempo",
+  "hooks": {
+    "SubagentStart": [
+      {
+        "matcher": "^python_agent$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/python_agent_monitor.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^python_agent$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/python_agent_monitor.py\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

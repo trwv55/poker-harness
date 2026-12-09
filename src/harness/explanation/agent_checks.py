@@ -1641,6 +1641,7 @@ def check_agent_answer(
     threshold_numbers: frozenset[float] = frozenset(),
     equity_numbers: frozenset[float] = frozenset(),
     preflop_equity_numbers: frozenset[float] = frozenset(),
+    literal_equity_numbers: frozenset[float] = frozenset(),
     other_numbers: frozenset[float] = frozenset(),
     call_thresholds: tuple[CallThresholdEvidence, ...] = (),
 ) -> list[str]:
@@ -1668,8 +1669,10 @@ def check_agent_answer(
     названной категории» (`test_an_equity_number_without_a_named_category_is_a_violation`).
     Проверка лексическая: что число принадлежит именно названной категории, код не
     проверяет — это судья.
-    `preflop_equity_numbers` — одно эквити против суженного до флопа: без «(допущение)» в
-    предложении — нарушение (`test_the_preflop_equity_needs_the_mark`). Обоим правилам
+    `preflop_equity_numbers` — одно эквити против суженного до флопа;
+    `literal_equity_numbers` — одно общее эквити против literal-диапазона на любой улице.
+    Для обоих без «(допущение)» в предложении — нарушение
+    (`test_the_preflop_equity_needs_the_mark`). Обоим правилам
     подлежит только доля, не совпавшая (с округлением до целого) ни с одним числом
     `other_numbers` — другими числами расчётов разговора, сводки разбора, порогов, частот
     и чарта; совпавшая проходит — принятая цена
@@ -1721,7 +1724,7 @@ def check_agent_answer(
                 f"её в той же части предложения или поставьте {ASSUMPTION_MARK} — «{quoted}»"
             )
         if ASSUMPTION_MARK not in sentence and _equity_shares(
-            sentence, preflop_equity_numbers, other_numbers
+            sentence, preflop_equity_numbers | literal_equity_numbers, other_numbers
         ):
             violations.append(
                 f"эквити против суженного диапазона без метки {ASSUMPTION_MARK} — «{quoted}»"
@@ -1734,7 +1737,7 @@ def check_agent_answer(
             sentence, re.IGNORECASE)
         if call_thresholds and actual_equity_claim and _equity_shares(sentence,
                 frozenset(item.required_equity_pct for item in call_thresholds),
-                equity_numbers | preflop_equity_numbers):
+                equity_numbers | preflop_equity_numbers | literal_equity_numbers):
             violations.append(f"порог колла не является рассчитанным эквити вашей руки — «{quoted}»")
         profit_text = _without_call_threshold_explanation(_unquoted_for_profit(sentence), call_thresholds)
         call_conclusion = bool(call_thresholds and re.search(r"колл[а-яё]*", profit_text, re.IGNORECASE)
