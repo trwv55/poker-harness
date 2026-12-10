@@ -45,8 +45,9 @@ export interface CardProps {
 }
 
 /**
- * Карта. Подпись собирается из кода и уходит в `aria-label` (§11: aria у карт);
- * «BB» и масти — текст, а не иконки из набора.
+ * Карта. Размер и радиус из макета: 28×38, радиус 3, рубашка #C0392B без узора;
+ * лицо — белое с обводкой, ранг 11/700, масть 11. Подпись карты уходит в
+ * `aria-label` (§11: aria у карт) и собирается из кода, а не из иконок.
  */
 export function Card({ code, hidden = false, size = 'md', className }: CardProps) {
   if (hidden) {
@@ -55,9 +56,7 @@ export function Card({ code, hidden = false, size = 'md', className }: CardProps
         className={cx(styles.card, styles.back, styles[size], className)}
         role="img"
         aria-label="карта рубашкой, карты не показаны"
-      >
-        <span aria-hidden="true" className={styles.backPattern} />
-      </span>
+      />
     );
   }
 

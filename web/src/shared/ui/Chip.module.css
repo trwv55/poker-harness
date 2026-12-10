@@ -1,11 +1,12 @@
 .chip {
   display: inline-flex;
   align-items: baseline;
-  gap: 4px;
+  gap: 3px;
   white-space: nowrap;
   font-family: var(--font-numeric);
+  font-weight: var(--font-numeric-weight);
   font-variant-numeric: tabular-nums;
-  font-feature-settings: 'tnum' 1;
+  font-feature-settings: var(--numeric-feature);
 }
 
 .value {
@@ -13,28 +14,49 @@
 }
 
 .unit {
-  font-size: 0.72em;
-  letter-spacing: 0.04em;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.2px;
   opacity: 0.85;
 }
 
+/* 11/700 — подписи фишек и теги действий (макет) */
 .sm {
   font-size: var(--font-size-sm);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
 }
 
+/* 12/400 — стеки мест (макет) */
 .md {
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-text-weight);
+  line-height: var(--line-height-tight);
 }
 
+/* 13/700 — банк на столе (макет) */
 .lg {
-  font-size: var(--font-size-2xl);
-  font-weight: 600;
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.emphasis {
+  font-weight: 700;
 }
 
 .surface {
   color: var(--color-text);
 }
 
+.muted {
+  color: var(--color-text-muted);
+}
+
 .felt {
   color: var(--color-text-on-felt);
+}
+
+.inverse {
+  color: var(--color-text-inverse);
 }

@@ -10,21 +10,42 @@ export interface ChipProps {
   chips?: number;
   /** Готовая строка в BB, форматирована кодом; знак в ней уже стоит. */
   bb: string;
+  /** Размер роли: 11/700 — подписи фишек, 12/400 — стеки, 13/700 — банк. */
   size?: 'sm' | 'md' | 'lg';
-  tone?: 'surface' | 'felt';
+  tone?: 'surface' | 'muted' | 'felt' | 'inverse';
+  /** Крупнее по весу — для сумм в панели решения. */
+  emphasis?: boolean;
   className?: string | undefined;
 }
 
 /**
  * Денежная величина. Компонент НЕ считает: показывает `bb` как есть и
- * приписывает подпись «BB» отдельным элементом вёрстки. Фишки идут только в
- * доступный текст, чтобы скринридер слышал точное число.
+ * приписывает подпись «BB» отдельным элементом вёрстки (спека §4.2). Фишки идут
+ * только в доступный текст, чтобы скринридер слышал точное число.
+ *
+ * Размеры и цвета — из макета: подписи фишек 11/700 белым, стеки 12/400 серым,
+ * банк 13/700 белым; цифры табличные.
  */
-export function Chip({ chips, bb, size = 'md', tone = 'surface', className }: ChipProps) {
+export function Chip({
+  chips,
+  bb,
+  size = 'md',
+  tone = 'surface',
+  emphasis = false,
+  className,
+}: ChipProps) {
   const spoken = chips === undefined ? `${bb} BB` : `${bb} BB, ${chips} фишек`;
 
   return (
-    <span className={cx(styles.chip, styles[size], styles[tone], className)}>
+    <span
+      className={cx(
+        styles.chip,
+        styles[size],
+        styles[tone],
+        emphasis && styles.emphasis,
+        className,
+      )}
+    >
       <span className="visually-hidden">{spoken}</span>
       <span aria-hidden="true" className={styles.value}>
         {bb}

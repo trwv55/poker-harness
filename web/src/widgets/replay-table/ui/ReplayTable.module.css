@@ -1,85 +1,93 @@
 .table {
+  position: relative;
   display: grid;
-  gap: var(--space-2);
-  min-width: 0;
 }
 
-.meta {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  flex-wrap: wrap;
+.stageWrap {
+  position: relative;
+  width: 100%;
+  height: var(--stage-height);
 }
 
-.street {
-  font-size: var(--font-size-lg);
-  text-transform: capitalize;
-}
-
-.handLine {
-  display: flex;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.handNo {
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.numeric {
-  font-family: var(--font-numeric);
-  font-variant-numeric: tabular-nums;
+/* Плашка статуса занимает верх экрана: стол сжимается на 18%, текст остаётся
+   читаемым, контролы не уменьшаются. */
+.stageWrapCompact {
+  height: calc(var(--stage-height) * 0.82);
 }
 
 .stage {
   position: relative;
   width: 100%;
-  max-width: var(--table-max-width);
-  aspect-ratio: 16 / 10;
-  margin: 0 auto;
+  height: var(--stage-height);
 }
 
+.stageCompact {
+  transform: scale(0.82);
+  transform-origin: top center;
+}
+
+/* Стол из макета: эллипс 640×430, заливка #2E8B3D (затемнена до 4.5:1),
+   без обводки и тени. */
 .felt {
   position: absolute;
-  inset: 13% 13%;
-  display: grid;
-  place-content: center;
-  gap: var(--space-2);
-  justify-items: center;
-  background: radial-gradient(circle at 50% 40%, var(--color-felt), var(--color-felt-edge));
-  border: 6px solid var(--color-felt-edge);
+  top: var(--felt-top);
+  left: 50%;
+  width: var(--felt-width);
+  height: var(--felt-height);
+  transform: translateX(-50%);
+  background: var(--color-felt);
   border-radius: 50%;
-  box-shadow: inset 0 0 40px rgb(0 0 0 / 22%);
 }
 
+.brand {
+  position: absolute;
+  top: 23%;
+  left: 0;
+  right: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  letter-spacing: var(--tracking-brand);
+  line-height: var(--line-height-tight);
+  text-align: center;
+  color: var(--color-text-on-felt);
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+
+/* Борда в макете нет: карты встают между подписью и банком. */
 .board {
+  position: absolute;
+  top: 32%;
+  left: 50%;
   display: flex;
-  gap: 6px;
   align-items: center;
-  min-height: 46px;
+  gap: var(--gap-cards);
+  min-height: var(--card-height);
+  transform: translateX(-50%);
 }
 
 .boardEmpty {
   font-size: var(--font-size-sm);
   color: var(--color-text-on-felt);
-  opacity: 0.85;
+  opacity: 0.8;
+  white-space: nowrap;
 }
 
 .pot {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
+  position: absolute;
+  top: 43%;
+  left: 50%;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 .potLabel {
-  font-size: var(--font-size-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: var(--font-size-base);
   color: var(--color-text-on-felt);
-  opacity: 0.9;
+  opacity: 0.85;
 }
 
 .seats {
@@ -87,20 +95,72 @@
   inset: 0;
 }
 
+/* Слот = карточка места: карты и тег вынесены из потока, чтобы появление тега
+   не сдвигало место. */
 .seatSlot {
   position: absolute;
+  width: var(--seat-width);
+  height: var(--seat-height);
   transform: translate(-50%, -50%);
-  display: grid;
-  justify-items: center;
-  gap: 4px;
 }
 
-.actingTag {
-  margin-top: 2px;
+.cards {
+  position: absolute;
+  bottom: calc(100% + var(--gap-cards-seat));
+  left: 50%;
+  display: flex;
+  gap: var(--gap-cards);
+  height: var(--card-height);
+  transform: translateX(-50%);
+}
+
+.tag {
+  position: absolute;
+  top: calc(100% + var(--gap-seat-tag));
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.bets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.betSlot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+/* Фишка ставки из макета: 18×18, #A93B2C с обводкой #7E2A1F, белая точка 10. */
+.betChip {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  background: var(--color-chip);
+  border: 1px solid var(--color-chip-edge);
+  border-radius: 50%;
+}
+
+.betChip::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  background: var(--color-chip-dot);
+  border-radius: 50%;
 }
 
 .note {
-  text-align: center;
-  font-size: var(--font-size-xs);
+  position: absolute;
+  bottom: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  white-space: nowrap;
 }

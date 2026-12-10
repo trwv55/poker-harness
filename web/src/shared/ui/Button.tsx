@@ -13,8 +13,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /**
- * Кнопка. `primary` — единственный акцент экрана (§7: play), поэтому вариант
- * остальные кнопки не берут.
+ * Кнопка. Язык макета: белая карточка с обводкой #D8D6CF и радиусом 4,
+ * `primary` — ink-заливка (так в макете нарисован play). Высота 40 — как у
+ * квадратных контролов фрейма.
  */
 export function Button({
   variant = 'secondary',

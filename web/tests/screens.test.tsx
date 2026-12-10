@@ -70,13 +70,17 @@ describe('реплеер: состояния экрана', () => {
     renderAt('/hands/1041');
 
     expect(await screen.findByText('RC-123456789')).toBeInTheDocument();
+    // Шаг внутри руки — отдельный счётчик в шапке (§7.2).
+    expect(screen.getByRole('group', { name: 'шаг реплеера' })).toHaveTextContent(
+      'действие 1 из 17',
+    );
+    // «M» приходит из списка турнира отдельным запросом.
     const bar = screen.getByRole('region', { name: 'управление реплеером' });
-    expect(bar).toHaveTextContent('действие 1 из 17');
-    // «из M» приходит из списка турнира отдельным запросом.
     await waitFor(() => {
-      expect(bar).toHaveTextContent('рука 4 из 232');
+      expect(bar).toHaveTextContent('4 / 232');
     });
-    expect(screen.getByText('на этом кадре решения героя нет')).toBeInTheDocument();
+    // На кадре без точки решения панель не рисуется — она не должна притворяться.
+    expect(screen.queryByRole('complementary', { name: 'разбор решения героя' })).toBeNull();
     expect(screen.getByRole('button', { name: 'play' })).toBeEnabled();
     expect(screen.getByText('источник: файл HH', { exact: false })).toBeInTheDocument();
   });
@@ -90,7 +94,7 @@ describe('реплеер: состояния экрана', () => {
     fireEvent.click(screen.getByRole('button', { name: 'шаг вперёд' }));
     fireEvent.click(screen.getByRole('button', { name: 'шаг вперёд' }));
 
-    expect(screen.getByRole('region', { name: 'управление реплеером' })).toHaveTextContent(
+    expect(screen.getByRole('group', { name: 'шаг реплеера' })).toHaveTextContent(
       'действие 3 из 17',
     );
     expect(screen.getByRole('complementary', { name: 'разбор решения героя' })).toBeInTheDocument();
@@ -104,7 +108,7 @@ describe('реплеер: состояния экрана', () => {
     renderAt('/hands/1041?step=9');
 
     expect(await screen.findByText('RC-123456789')).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'управление реплеером' })).toHaveTextContent(
+    expect(screen.getByRole('group', { name: 'шаг реплеера' })).toHaveTextContent(
       'действие 10 из 17',
     );
     expect(screen.getByText('цена ошибки')).toBeInTheDocument();
@@ -200,19 +204,19 @@ describe('реплеер: клавиатура', () => {
     renderAt('/hands/1041');
     await screen.findByText('RC-123456789');
 
-    const bar = screen.getByRole('region', { name: 'управление реплеером' });
+    const stepCounter = screen.getByRole('group', { name: 'шаг реплеера' });
 
     fireEvent.keyDown(window, { key: 'End' });
-    expect(bar).toHaveTextContent('действие 17 из 17');
+    expect(stepCounter).toHaveTextContent('действие 17 из 17');
 
     fireEvent.keyDown(window, { key: 'Home' });
-    expect(bar).toHaveTextContent('действие 1 из 17');
+    expect(stepCounter).toHaveTextContent('действие 1 из 17');
 
     fireEvent.keyDown(window, { key: 'ArrowRight' });
-    expect(bar).toHaveTextContent('действие 2 из 17');
+    expect(stepCounter).toHaveTextContent('действие 2 из 17');
 
     fireEvent.keyDown(window, { key: 'ArrowLeft' });
-    expect(bar).toHaveTextContent('действие 1 из 17');
+    expect(stepCounter).toHaveTextContent('действие 1 из 17');
   });
 
   it('Esc закрывает панель разбора, а не руку', async () => {
@@ -237,7 +241,7 @@ describe('реплеер: клавиатура', () => {
 
     vi.useFakeTimers();
     fireEvent.keyDown(window, { key: ' ' });
-    expect(screen.getByRole('button', { name: /play|пауза/ })).toHaveTextContent('пауза');
+    expect(screen.getByRole('button', { name: 'пауза' })).toBeInTheDocument();
 
     act(() => {
       vi.advanceTimersByTime(1000);
@@ -247,10 +251,11 @@ describe('реплеер: клавиатура', () => {
     });
 
     // Кадр 2 — точка решения (dp_index 0), поэтому play встал.
-    expect(screen.getByRole('region', { name: 'управление реплеером' })).toHaveTextContent(
+    expect(screen.getByRole('group', { name: 'шаг реплеера' })).toHaveTextContent(
       'действие 3 из 17',
     );
-    expect(screen.getByRole('button', { name: /play|пауза/ })).toHaveTextContent('play');
+    // Автопауза вернула кнопку в состояние «play».
+    expect(screen.getByRole('button', { name: 'play' })).toBeInTheDocument();
   });
 });
 

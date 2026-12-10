@@ -1,89 +1,116 @@
 /*
- * ТОКЕНЫ — ЗАГЛУШКА. Макет не получен.
+ * ТОКЕНЫ ИЗ МАКЕТА PENPOT.
  *
- * Источник истины — фрейм Penpot «Реплеер · минимал» (страница `AB · v4-pro`,
- * id `5572cac0-dab2-804c-8009-120c531486e1`). На момент этой итерации MCP-мост
- * Penpot не был инициализирован, поэтому здесь НЕ финальный визуальный язык:
- * имена переменных семантические и рассчитаны на замену значений из макета без
- * правки компонентов. Композиция и раскладка тоже черновые (см. отчёт задачи).
+ * Источник: файл «Новый файл 1», страница `AB · v4-pro`, фрейм
+ * «Реплеер · минимал» (id 5572cac0-dab2-804c-8009-120c531486e1, 1440×900).
+ * Значения сняты с фигур (`fills`, `strokes`, `borderRadius`, `fontSize`,
+ * `fontWeight`, `letterSpacing`) и координат, а не подобраны на глаз.
  *
- * Что уже соблюдено и не должно ухудшиться при замене значений:
- * - минимум 3 типографические роли (заголовок / текст / цифры);
- * - цифры моноширинные, выравнивание по правому краю;
- * - контраст текста ≥ 4.5:1 — проверяется тестом tests/contrast.test.ts;
- * - сетка кратна 8px.
+ * Что взято из фрейма:
+ * - палитра: песочный фон #F2F0EA, белые карточки, обводка #D8D6CF, ink #14140F,
+ *   серый текст #5E5E57, зелёный стол #2E8B3D, красные рубашки #C0392B,
+ *   фишки #A93B2C с обводкой #7E2A1F;
+ * - типографика: одна гарнитура Source Sans Pro, три роли (заголовок 15/600,
+ *   текст 12/400, цифры 12–13/700 с табличными цифрами);
+ * - радиусы: 2 — прогресс, 3 — карты и теги, 4 — места, кнопки, панели;
+ * - размеры элементов: карта 28×38, место 168×52, тег 20, кнопка 40×40,
+ *   стол 640×430, кольцо мест ±422/±250, прогресс 320×3, отступ от края 64.
+ *
+ * Чего во фрейме нет — помечено «не из макета» и держится нейтральным:
+ * - теней во фрейме нет ни у одной фигуры (`shadows: []`), поэтому они `none`;
+ * - наведения, фокус-кольца и выключенного состояния в макете нет;
+ * - статусных цветов нет: `reject` берёт красный рубашек (#C0392B),
+ *   `escalate` — ink, «есть непроверенные пункты» — зелёный стола.
+ *
+ * Одно намеренное затемнение: зелёный стола #2E8B3D даёт с белым текстом
+ * 4.31:1 при требовании спеки §11 «≥4.5:1». Взят ближайший по цвету #2C863A
+ * (4.59:1) — значение макета сохранено в `--color-felt-mock` для сверки.
  */
 
 :root {
   color-scheme: light;
 
-  /* Поверхности */
-  --color-bg-page: #f4f1ea;
-  --color-surface: #fffdf8;
-  --color-surface-muted: #eee9dd;
-  --color-border: #b9b1a1;
-  --color-border-strong: #6f695c;
+  /* Поверхности и обводки из макета */
+  --color-bg-page: #f2f0ea;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f2f0ea;
+  --color-border: #d8d6cf;
+  --color-border-strong: #14140f;
 
-  /* Текст */
-  --color-text: #1b1b18;
-  --color-text-muted: #55524a;
+  /* Текст из макета */
+  --color-text: #14140f;
+  --color-text-muted: #5e5e57;
   --color-text-inverse: #ffffff;
 
-  /* Действие */
-  --color-accent: #1c5c3c;
-  --color-accent-hover: #174d33;
+  /* Действие и фокус: play в макете — ink-кнопка */
+  --color-accent: #14140f;
+  --color-accent-hover: #2b2b24; /* не из макета: наведение на ink-кнопку */
   --color-accent-text: #ffffff;
-  --color-focus: #0b4fb3;
+  --color-focus: #14140f; /* не из макета: фокус-кольцо */
 
-  /* Стол */
-  --color-felt: #146b4a;
-  --color-felt-edge: #0d4b33;
+  /* Стол из макета */
+  --color-felt: #2c863a;
+  --color-felt-mock: #2e8b3d;
   --color-text-on-felt: #ffffff;
 
-  /* Статусы */
-  --color-warning-bg: #fff3d6;
-  --color-warning-text: #4d3300;
-  --color-warning-border: #b98a1f;
-  --color-danger-bg: #fde7e4;
-  --color-danger-text: #6f1a10;
-  --color-danger-border: #b3312a;
-  --color-info-bg: #e8f0fb;
-  --color-info-text: #143a63;
-  --color-info-border: #4a7ac0;
+  /* Статусы: красный и зелёный взяты из палитры макета, ink — из него же */
+  --color-info: #2c863a;
+  --color-warning: #14140f;
+  --color-danger: #c0392b;
 
-  /* Карты */
-  --color-card-face: #fffefb;
-  --color-card-edge: #8f8878;
-  --color-card-red: #a3231b;
-  --color-card-black: #17171a;
-  --color-card-back: #2b4a6f;
+  /* Карты и фишки из макета */
+  --color-card-back: #c0392b;
+  --color-card-face: #ffffff;
+  --color-card-edge: #d8d6cf;
+  --color-card-black: #14140f;
+  --color-card-red: #c0392b;
+  --color-chip: #a93b2c;
+  --color-chip-edge: #7e2a1f;
+  --color-chip-dot: #ffffff;
 
-  /* Радиусы */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
+  /* Теги действий из макета */
+  --color-tag: #5e5e57;
+  --color-tag-text: #ffffff;
 
-  /* Тени */
-  --shadow-panel: 0 8px 24px rgb(27 27 24 / 12%);
-  --shadow-seat: 0 2px 8px rgb(27 27 24 / 10%);
+  /* Прогресс из макета */
+  --color-progress-track: #d8d6cf;
+  --color-progress-fill: #14140f;
 
-  /* Типографика: три роли */
-  --font-heading: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-numeric: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace;
+  /* Скелетон: во фрейме нет, производный от песка и обводки */
+  --color-skeleton: #e8e4da;
 
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-md: 16px;
-  --font-size-lg: 20px;
-  --font-size-xl: 28px;
-  --font-size-2xl: 36px;
+  /* Радиусы из макета */
+  --radius-xs: 2px; /* прогресс */
+  --radius-sm: 3px; /* карты, теги */
+  --radius-md: 4px; /* места, кнопки, панели */
+  --radius-lg: 4px; /* панели того же языка */
+  /* Круглых «пилюль» во фрейме нет: теги и бейджи — прямоугольники с радиусом 3. */
+
+  /* Тени: во фрейме нет ни у одной фигуры, поэтому в вёрстке их тоже нет. */
+
+  /* Типографика из макета: гарнитура одна, роли три */
+  --font-family: 'Source Sans Pro', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-heading: var(--font-family);
+  --font-text: var(--font-family);
+  --font-numeric: var(--font-family);
+  --numeric-feature: 'tnum' 1;
+  --font-heading-weight: 600;
+  --font-text-weight: 400;
+  --font-numeric-weight: 700;
+
+  --font-size-xs: 10px; /* теги действий, подписи фишек */
+  --font-size-sm: 11px; /* цены, сноски */
+  --font-size-base: 12px; /* текст карточек, счётчики */
+  --font-size-md: 13px; /* места, банк, теги места */
+  --font-size-lg: 15px; /* заголовок улицы */
+  --font-size-xl: 20px; /* не из макета: крупных сумм в нём нет */
 
   --line-height-tight: 1.2;
-  --line-height-normal: 1.5;
+  --line-height-normal: 1.4;
+  --tracking-label: 0.6px; /* подписи позиций: ls=0.6 в макете */
+  --tracking-brand: 6px; /* «POKER  HARNESS» на столе */
 
-  /* Сетка 8pt */
+  /* Сетка 8pt для раскладки */
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -92,9 +119,35 @@
   --space-6: 48px;
   --space-8: 64px;
 
-  /* Раскладка */
-  --page-min-width: 1280px;
-  --page-max-width: 1440px;
-  --table-max-width: 1040px;
-  --sidebar-width: 360px;
+  /* Оптические отступы из фигур макета (не кратны 8 — так нарисовано) */
+  --gap-cards: 4px; /* между картами */
+  --gap-cards-seat: 8px; /* карты → карточка места */
+  --gap-seat-tag: 6px; /* место → тег действия */
+  --seat-padding-x: 12px;
+  --seat-padding-y: 9px;
+  --tag-padding-x: 6px;
+  --tag-padding-y: 4px;
+
+  /* Размеры элементов из макета */
+  --card-width: 28px;
+  --card-height: 38px;
+  --seat-width: 168px;
+  --seat-height: 52px;
+  --tag-height: 20px;
+  --button-size: 40px;
+  --gap-controls: 12px;
+  --progress-width: 320px;
+  --progress-height: 3px;
+  --felt-width: 640px;
+  --felt-height: 430px;
+  /* Кольцо мест (422×288) считается в ReplayTable: позиции — тригонометрия. */
+  --bet-ring-factor: 0.7; /* фишки ставок — на 0.7 радиуса кольца (по макету) */
+
+  /* Раскладка страницы */
+  --content-max: 1440px;
+  --content-min: 1280px;
+  --page-gutter: 64px;
+  --page-top: 48px;
+  --stage-height: 620px;
+  --felt-top: 96px;
 }

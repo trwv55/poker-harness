@@ -1,138 +1,149 @@
 .panel {
   display: grid;
-  gap: var(--space-2);
-  align-content: start;
-  padding: var(--space-3);
+  gap: var(--space-1);
+  padding: var(--space-2);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
+  border-radius: var(--radius-md);
 }
 
 .header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
 .title {
-  font-size: var(--font-size-lg);
-  text-transform: lowercase;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
 .close {
-  min-height: 32px;
-  padding: 0 var(--space-1);
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: var(--font-size-sm);
 }
 
 .body {
   display: grid;
-  gap: var(--space-2);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.05fr) minmax(0, 1.25fr) minmax(0, 0.7fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.sectionTitle {
+  font-family: var(--font-text);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
 }
 
 .rows {
   display: grid;
-  gap: 6px;
-  margin: 0;
+  gap: 4px;
 }
 
 .row {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--color-surface-muted);
+  gap: var(--space-1);
 }
 
 .row dt {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+  white-space: nowrap;
 }
 
 .row dd {
-  margin: 0;
+  font-size: var(--font-size-base);
   font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
-.section {
-  display: grid;
-  gap: 6px;
-}
-
-.sectionTitle {
-  font-size: var(--font-size-xs);
-  font-family: var(--font-text);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.assumption {
+  font-size: var(--font-size-base);
   color: var(--color-text-muted);
-}
-
-.text {
-  font-size: var(--font-size-sm);
-}
-
-.mono {
-  font-family: var(--font-numeric);
-  font-variant-numeric: tabular-nums;
 }
 
 .tools {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
 .tool {
-  padding: 2px 8px;
+  padding: 2px 6px;
   font-family: var(--font-numeric);
   font-size: var(--font-size-xs);
   background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-}
-
-.mismatch {
-  padding: var(--space-1) var(--space-2);
-  font-size: var(--font-size-sm);
-  color: var(--color-warning-text);
-  background: var(--color-warning-bg);
-  border: 1px solid var(--color-warning-border);
   border-radius: var(--radius-sm);
 }
 
-.footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: var(--space-1);
+.mismatch {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+.price {
+  display: grid;
+  gap: 4px;
+}
+
+.priceLabel {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.validationNote {
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .empty {
   display: grid;
-  gap: 6px;
+  gap: 4px;
+  padding-bottom: 4px;
 }
 
 .emptyTitle {
-  font-weight: 700;
+  font-size: var(--font-size-md);
+  font-weight: 600;
 }
 
 .emptyText {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--color-text-muted);
+  max-width: 720px;
 }
 
 .muted {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 400;
   color: var(--color-text-muted);
 }
 
-.validationNote {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-muted);
+/* Колонки не перекладываем на 1280: лист ниже — значит, меньше перекрывает
+   стол. При нехватке ширины значения переносятся внутри своей колонки. */
+@media (max-width: 1360px) {
+  .body {
+    gap: var(--space-2);
+  }
 }

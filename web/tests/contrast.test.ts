@@ -5,8 +5,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 /**
- * Контраст токенов — часть приёмки (§8, §11: «≥ 4.5:1»). Когда значения придут
- * из макета Penpot, этот тест останется: он проверяет переменные, а не вёрстку.
+ * Контраст токенов — часть приёмки (§8, §11: «≥ 4.5:1»). Значения теперь из
+ * фрейма Penpot «Реплеер · минимал»: тест держит их и не даёт тихо отклониться.
+ * Пара «текст на столе» проверяется по `--color-felt` — зелёный макета #2E8B3D
+ * давал 4.31:1, поэтому взят ближайший #2C863A (4.59:1), см. tokens.css.
  */
 const TOKENS_CSS = fileURLToPath(new URL('../src/shared/ui/tokens.css', import.meta.url));
 const css = readFileSync(TOKENS_CSS, 'utf8');
@@ -39,19 +41,15 @@ function contrast(foreground: string, background: string): number {
 }
 
 const PAIRS: ReadonlyArray<readonly [string, string]> = [
-  ['text', 'surface'],
-  ['text', 'surface-muted'],
   ['text', 'bg-page'],
+  ['text', 'surface'],
   ['text-muted', 'surface'],
   ['text-muted', 'surface-muted'],
+  ['text-muted', 'bg-page'],
   ['text-on-felt', 'felt'],
-  ['text-on-felt', 'felt-edge'],
   ['accent-text', 'accent'],
   ['accent-text', 'accent-hover'],
-  ['accent', 'surface'],
-  ['warning-text', 'warning-bg'],
-  ['danger-text', 'danger-bg'],
-  ['info-text', 'info-bg'],
+  ['tag-text', 'tag'],
   ['card-red', 'card-face'],
   ['card-black', 'card-face'],
 ];

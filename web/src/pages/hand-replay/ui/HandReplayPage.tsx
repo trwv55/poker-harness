@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
 import {
@@ -9,13 +9,8 @@ import {
   streetLabel,
 } from '@/entities/hand';
 import { useReplayPlayback } from '@/features/step-through';
-import {
-  ReplayApiError,
-  replayApi,
-  type HandList,
-  type ReplayView,
-} from '@/shared/api';
-import { errorCopy, useAsyncResource } from '@/shared/lib';
+import { ReplayApiError, replayApi, type HandList, type ReplayView } from '@/shared/api';
+import { cx, errorCopy, useAsyncResource } from '@/shared/lib';
 import { Banner, Button, Skeleton, StatusMessage } from '@/shared/ui';
 import { ControlBar } from '@/widgets/control-bar';
 import { DecisionPanel } from '@/widgets/decision-panel';
@@ -24,7 +19,7 @@ import { ReplayTable } from '@/widgets/replay-table';
 import styles from './HandReplayPage.module.css';
 
 /**
- * Список нужен для счётчика «рука N из M» и соседей по турниру (§7.5).
+ * Список нужен для счётчика «рука N из M» и соседей по контуру руки (§7.5).
  * Пагинация в v1 не нужна — берём страницу с запасом и не притворяемся, что
  * видим весь турнир: `total` приходит из ответа.
  */
@@ -36,9 +31,66 @@ function parseStepParam(value: string | null): number {
   return Number.isInteger(parsed) && parsed >= 0 ? parsed : 0;
 }
 
+function metaLine(view: ReplayView): string | null {
+  const parts: string[] = [];
+  if (view.hand.level !== null) parts.push(`уровень ${view.hand.level}`);
+  if (view.hand.sb !== null && view.hand.bb !== null) {
+    parts.push(`блайнды ${view.hand.sb} / ${view.hand.bb}`);
+  }
+  if (view.hand.ante !== null) parts.push(`анте ${view.hand.ante}`);
+  return parts.length === 0 ? null : parts.join(' · ');
+}
+
+function sourceLine(view: ReplayView): string {
+  return `источник: ${view.hand.provenance === 'hand_history' ? 'файл HH' : 'скриншот таблицы рук'}`;
+}
+
 const noop = () => {
   /* контролы заблокированы в состоянии загрузки */
 };
+
+interface PageHeaderProps {
+  street: string;
+  meta: string | null;
+  stepNumber: number | null;
+  stepTotal: number | null;
+  source: string | null;
+  handNo: string | null;
+}
+
+/**
+ * Шапка из макета: улица 15/600 слева. Всё остальное — расширение того же
+ * языка: метаданные раздачи 12/400 серым под улицей, справа счётчик шага
+ * «действие k из N» (§7.2 — отдельно от «рука N из M»), источник и номер руки.
+ */
+function PageHeader({ street, meta, stepNumber, stepTotal, source, handNo }: PageHeaderProps) {
+  return (
+    <header className={styles.pageHeader}>
+      <div className={styles.headerLeft}>
+        <h1 className={styles.street}>{street}</h1>
+        {meta === null ? null : <p className={styles.meta}>{meta}</p>}
+      </div>
+
+      <div className={styles.headerRight}>
+        {stepNumber === null || stepTotal === null ? null : (
+          <div className={styles.stepGroup} role="group" aria-label="шаг реплеера" aria-live="polite">
+            <span>действие</span>{' '}
+            <span className={styles.stepNumber}>{stepNumber}</span>{' '}
+            <span>из</span>{' '}
+            <span className={styles.stepNumber}>{stepTotal}</span>
+          </div>
+        )}
+        {source === null && handNo === null ? null : (
+          <p className={styles.source}>
+            {handNo === null ? null : <span className={styles.sourceHand}>{handNo}</span>}
+            {handNo !== null && source !== null ? ' · ' : null}
+            {source}
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
 
 /**
  * Экран реплеера: маршрут `/hands/:handId?step=`.
@@ -82,23 +134,22 @@ export function HandReplayPage() {
 
   return (
     <main className={styles.page} id="main">
-      <header className={styles.pageHeader}>
-        <Link className={styles.backLink} to={tournamentLink}>
-          ← к списку рук
-        </Link>
-        <h1 className={styles.pageTitle}>реплеер руки</h1>
-      </header>
-
       {state.status === 'loading' ? (
-        <div className={styles.layout}>
-          <div className={styles.mainColumn}>
-            <Skeleton label="загружаем стол" rows={4} />
+        <>
+          <PageHeader
+            street="реплеер"
+            meta={null}
+            stepNumber={null}
+            stepTotal={null}
+            source={null}
+            handNo={null}
+          />
+          <Skeleton label="загружаем стол" rows={3} />
+          <div className={styles.controls}>
             <ControlBar
               frameCount={0}
-              step={0}
               playing={false}
               speed={1}
-              street="—"
               handNumber={null}
               handTotal={null}
               disabled
@@ -112,13 +163,38 @@ export function HandReplayPage() {
               onSpeed={noop}
             />
           </div>
-        </div>
+        </>
       ) : state.status === 'error' ? (
-        <ErrorState error={state.error} onRetry={reload} backTo={tournamentLink} />
+        <>
+          <PageHeader
+            street="реплеер"
+            meta={null}
+            stepNumber={null}
+            stepTotal={null}
+            source={null}
+            handNo={null}
+          />
+          <div className={styles.stateBlock}>
+            <ErrorState error={state.error} onRetry={reload} backTo={tournamentLink} />
+          </div>
+        </>
       ) : state.data.frames.length === 0 ? (
-        <NoFramesState backTo={tournamentLink} handNo={state.data.hand.hand_no} />
+        <>
+          <PageHeader
+            street="реплеер"
+            meta={null}
+            stepNumber={null}
+            stepTotal={null}
+            source={sourceLine(state.data)}
+            handNo={state.data.hand.hand_no}
+          />
+          <div className={styles.stateBlock}>
+            <NoFramesState backTo={tournamentLink} handNo={state.data.hand.hand_no} />
+          </div>
+        </>
       ) : (
         <ReplayScreen
+          key={state.data.hand.hand_id}
           view={state.data}
           initialStep={parseStepParam(searchParams.get('step'))}
           onStepChange={writeStep}
@@ -169,12 +245,34 @@ function ReplayScreen({ view, initialStep, onStepChange }: ReplayScreenProps) {
     onStepChange(currentStep);
   }, [currentStep, onStepChange]);
 
+  const rejected = isRejected(view);
+  const bannerShown = rejected || view.status.validation === 'escalate' || view.status.not_checked.length > 0;
+  const decisionFrame = playback.point !== null;
+  /**
+   * Панель — нижний лист поверх сцены (спека §7.3: «справа/снизу»). Страница
+   * при этом не растёт и не прокручивается: стол, места, контролы и прогресс
+   * остаются на месте из фрейма, лист ложится поверх нижней части экрана и
+   * прокручивается внутри себя. «Разбора нет» тоже лист, но закрываемый, чтобы
+   * контролы были доступны.
+   */
+  const [panelDismissed, setPanelDismissed] = useState(false);
+  const { closePanel: closeDecisionPanel, openPanel: openDecisionPanel } = playback;
+  const panelVisible = !rejected && (decisionFrame ? playback.panelOpen : !panelDismissed && !view.analysis.available);
+  const panelReopen = !rejected && (decisionFrame ? !playback.panelOpen : panelDismissed);
+  const closePanel = useCallback(() => {
+    if (decisionFrame) closeDecisionPanel();
+    else setPanelDismissed(true);
+  }, [decisionFrame, closeDecisionPanel]);
+  const reopenPanel = useCallback(() => {
+    if (decisionFrame) openDecisionPanel();
+    else setPanelDismissed(false);
+  }, [decisionFrame, openDecisionPanel]);
+
   const frame = playback.frame;
   if (frame === null) {
     return <NoFramesState backTo="/hands" handNo={view.hand.hand_no} />;
   }
 
-  const rejected = isRejected(view);
   const escalated = view.status.validation === 'escalate';
   // Причина вердикта: `reasons` (проверка не сошлась) и структурные списки
   // `illegal_actions`/`forfeits`. Складываем только массивы строк, не деньги.
@@ -184,68 +282,59 @@ function ReplayScreen({ view, initialStep, onStepChange }: ReplayScreenProps) {
     ...view.status.forfeits,
   ];
   const unchecked = view.status.not_checked;
-  const panelClosed = playback.point !== null && !playback.panelOpen;
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.mainColumn}>
-        {rejected ? (
+    <>
+      <PageHeader
+        street={streetLabel(frame.street)}
+        meta={metaLine(view)}
+        stepNumber={playback.state.step + 1}
+        stepTotal={view.frames.length}
+        source={sourceLine(view)}
+        handNo={view.hand.hand_no}
+      />
+
+      {rejected ? (
+        <div className={styles.bannerSlot}>
           <Banner
             tone="danger"
             title="раздача не прошла проверку"
             items={rejectReasons}
             className={styles.banner}
-          >
-            Реплеер остаётся доступным, разбор решения не показывается.
-          </Banner>
-        ) : escalated ? (
+          />
+        </div>
+      ) : escalated ? (
+        <div className={styles.bannerSlot}>
           <Banner
             tone="warning"
             title="раздача проверена не полностью"
             items={[...unchecked, ...rejectReasons]}
             className={styles.banner}
-          >
-            Проверки, которые не из чего выполнить, названы поимённо — молчаливого «всё хорошо»
-            здесь нет.
-          </Banner>
-        ) : unchecked.length > 0 ? (
+          />
+        </div>
+      ) : unchecked.length > 0 ? (
+        <div className={styles.bannerSlot}>
           <Banner
             tone="info"
             title="есть непроверенные пункты"
             items={unchecked}
             className={styles.banner}
-          >
-            Карты оппонентов скрыты источником или вскрытие решено на доукомплектованных картах:
-            эти проверки выполнить не из чего.
-          </Banner>
-        ) : null}
-
-        <div className={styles.handNavRow}>
-          <nav className={styles.handNav} aria-label="соседние руки турнира">
-            {neighbours.previous === null ? (
-              <span className={styles.handNavMuted}>предыдущей руки нет</span>
-            ) : (
-              <Link to={`/hands/${neighbours.previous.hand_id}`}>← предыдущая рука</Link>
-            )}
-            {neighbours.next === null ? (
-              <span className={styles.handNavMuted}>следующей руки нет</span>
-            ) : (
-              <Link to={`/hands/${neighbours.next.hand_id}`}>следующая рука →</Link>
-            )}
-          </nav>
-          <p className={styles.source}>
-            {`источник: ${view.hand.provenance === 'hand_history' ? 'файл HH' : 'скриншот таблицы рук'}`}
-          </p>
+          />
         </div>
+      ) : null}
 
-        <ReplayTable view={view} frame={frame} />
+      <ReplayTable
+        view={view}
+        frame={frame}
+        compact={bannerShown}
+        className={bannerShown ? styles.tableWithBanner : undefined}
+      />
 
+      <div className={styles.controls}>
         <ControlBar
           frameCount={view.frames.length}
-          step={playback.state.step}
           playing={playback.state.playing}
           speed={playback.state.speed}
-          street={streetLabel(frame.street)}
           handNumber={handNumber}
           handTotal={handTotal}
           canStepBack={playback.canStepBack}
@@ -256,30 +345,57 @@ function ReplayScreen({ view, initialStep, onStepChange }: ReplayScreenProps) {
           onNext={playback.stepForward}
           onLast={playback.goLast}
           onSpeed={playback.setSpeed}
+          leading={
+            <nav className={styles.handNav} aria-label="соседние руки турнира">
+              <Link className={styles.navLink} to={tournamentLinkFor(view)}>
+                к списку рук
+              </Link>
+              {neighbours.previous === null ? (
+                <span className={styles.navMuted}>предыдущей руки нет</span>
+              ) : (
+                <Link className={styles.navLink} to={`/hands/${neighbours.previous.hand_id}`}>
+                  ← предыдущая рука
+                </Link>
+              )}
+              {neighbours.next === null ? (
+                <span className={styles.navMuted}>следующей руки нет</span>
+              ) : (
+                <Link className={styles.navLink} to={`/hands/${neighbours.next.hand_id}`}>
+                  следующая рука →
+                </Link>
+              )}
+            </nav>
+          }
         />
-
-        <p className={styles.hint}>
-          клавиатура: <kbd>Space</kbd> play/pause, <kbd>←</kbd>/<kbd>→</kbd> шаг,{' '}
-          <kbd>Home</kbd>/<kbd>End</kbd> начало и конец, <kbd>Esc</kbd> закрыть разбор
-        </p>
       </div>
 
-      <div className={styles.sideColumn}>
-        {rejected ? null : panelClosed ? (
-          <Button variant="secondary" onClick={playback.openPanel}>
-            открыть разбор
-          </Button>
-        ) : (
+      {panelReopen ? (
+        <Button variant="secondary" className={styles.panelReopen} onClick={reopenPanel}>
+          открыть разбор
+        </Button>
+      ) : null}
+
+      {panelVisible ? (
+        <div className={cx(styles.sheet, !view.analysis.available && styles.sheetCompact)}>
           <DecisionPanel
             point={playback.point}
             analysis={view.analysis}
             validation={view.status.validation}
-            onClose={playback.closePanel}
+            onClose={closePanel}
           />
-        )}
-      </div>
-    </div>
+        </div>
+      ) : null}
+
+      <p className={cx(styles.hint, bannerShown && styles.hintHidden)}>
+        <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> шаг · <kbd>Home</kbd>/<kbd>End</kbd>{' '}
+        начало и конец · <kbd>Esc</kbd> закрыть разбор
+      </p>
+    </>
   );
+}
+
+function tournamentLinkFor(view: ReplayView): string {
+  return view.hand.tournament_id === null ? '/hands' : `/hands?tournament_id=${view.hand.tournament_id}`;
 }
 
 interface ErrorStateProps {
@@ -303,12 +419,7 @@ function ErrorState({ error, onRetry, backTo }: ErrorStateProps) {
 
   return (
     <>
-      <StatusMessage
-        title={copy.title}
-        text={copy.text}
-        action={action}
-        tone={copy.retryable ? 'danger' : 'neutral'}
-      />
+      <StatusMessage title={copy.title} text={copy.text} action={action} tone={copy.retryable ? 'danger' : 'neutral'} />
       {import.meta.env.DEV && error.detail !== null ? (
         <p className={styles.devDetail}>контракт: {error.detail}</p>
       ) : null}

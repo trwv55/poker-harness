@@ -57,10 +57,8 @@ describe('деньги не считаются в интерфейсе', () => {
     render(
       <ControlBar
         frameCount={17}
-        step={3}
         playing={false}
         speed={1}
-        street="флоп"
         handNumber={4}
         handTotal={232}
         canStepBack
@@ -75,8 +73,7 @@ describe('деньги не считаются в интерфейсе', () => {
     );
 
     const bar = within(screen.getByRole('region', { name: 'управление реплеером' }));
-    expect(bar.getByText(/рука/)).toHaveTextContent('рука 4 из 232');
-    expect(bar.getByText(/действие/)).toHaveTextContent('действие 4 из 17');
+    expect(bar.getByText('4 / 232')).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'рука 4 из 232' })).toHaveAttribute(
       'aria-valuenow',
       '4',

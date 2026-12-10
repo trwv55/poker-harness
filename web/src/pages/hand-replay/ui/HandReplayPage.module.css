@@ -1,103 +1,235 @@
 .page {
-  display: grid;
-  gap: var(--space-2);
-  align-content: start;
   width: 100%;
-  max-width: var(--page-max-width);
+  max-width: var(--content-max);
   margin: 0 auto;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--page-top) var(--page-gutter) var(--space-4);
 }
 
 .pageHeader {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: var(--space-3);
+  min-height: 42px;
 }
 
-.pageTitle {
-  font-size: var(--font-size-xl);
-  text-transform: lowercase;
-}
-
-.backLink {
-  font-size: var(--font-size-sm);
-}
-
-.layout {
+.headerLeft {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--sidebar-width);
-  gap: var(--space-3);
-  align-items: start;
-}
-
-.mainColumn {
-  display: grid;
-  gap: var(--space-2);
+  gap: 4px;
   min-width: 0;
 }
 
-.sideColumn {
-  position: sticky;
-  top: var(--space-3);
-  display: grid;
-  gap: var(--space-2);
+/* Заголовок улицы из макета: 15/600, ink, слева на 64 от края. */
+.street {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  text-transform: capitalize;
+  white-space: nowrap;
 }
 
-.handNavRow {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-  flex-wrap: wrap;
-  font-size: var(--font-size-sm);
-}
-
-.handNav {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.handNavMuted {
+.meta {
+  font-size: var(--font-size-base);
   color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.headerRight {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+
+/* Второй счётчик (§7.2): шаг внутри руки, отдельно от «рука N из M». */
+.stepGroup {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--font-size-base);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.stepNumber {
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text);
 }
 
 .source {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.sourceHand {
+  font-family: var(--font-numeric);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Плашка статуса: в макете её нет, встаёт над столом в свободной полосе слева. */
+.bannerSlot {
+  margin-top: 12px;
+  max-width: 480px;
+}
+
+.banner {
+  width: 100%;
+  max-height: 120px;
+  overflow: auto;
+}
+
+.controls {
+  margin-top: 52px;
+}
+
+/* Плашка над столом: карты верхних мест выходят над сценой, поэтому стол
+   сдвигается на их вылет — иначе плашка накрыла бы карты. */
+.tableWithBanner {
+  margin-top: calc(var(--cards-overflow, 0px) + 6px);
+}
+
+/* Плашка компактная — в состояниях с ней транспорт остаётся в первом экране. */
+.tableWithBanner + .controls {
+  margin-top: 32px;
+}
+
+/* Нижний лист решения: поверх сцены, страницу не удлиняет и не прокручивает.
+   Внутри — своя прокрутка, поэтому длинные условия точки не обрезаются. */
+.sheet {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: 16px;
+  left: var(--page-gutter);
+  z-index: 20;
+  max-height: min(320px, calc(100vh - 96px));
+  overflow: auto;
+  border-radius: var(--radius-md);
+}
+
+/* «Разбора нет» — короткая записка в правом верхнем углу, в полосе песка между
+   шапкой и местами: ничего из сцены и контролов не перекрывает, закрывается. */
+.sheet.sheetCompact {
+  top: calc(var(--page-top) + 50px);
+  right: var(--page-gutter);
+  bottom: auto;
+  left: auto;
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--page-gutter));
+  max-height: 120px;
+}
+
+/* Кнопка возврата к закрытому разбору — там же, где был лист. */
+.panelReopen {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: 16px;
+  z-index: 21;
+}
+
+.stateBlock {
+  margin-top: var(--space-3);
+}
+
+.devDetail {
+  margin-top: var(--space-1);
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-sm);
   color: var(--color-text-muted);
 }
 
 .hint {
+  margin-top: var(--space-2);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
+  text-align: center;
 }
 
-.hint kbd {
-  padding: 0 4px;
-  font-family: var(--font-numeric);
-  font-size: var(--font-size-xs);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-bottom-width: 2px;
-  border-radius: 4px;
+.hintHidden {
+  display: none;
 }
 
-.devDetail {
-  font-family: var(--font-numeric);
-  font-size: var(--font-size-xs);
+.handNav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-base);
+  min-width: 0;
+}
+
+.navLink {
   color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-@media (max-width: 1360px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr) 320px;
+.navLink:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.navMuted {
+  color: var(--color-text-muted);
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+@media (max-width: 1399px) {
+  .page {
+    padding-right: 32px;
+    padding-left: 32px;
+  }
+
+  .handNav {
+    gap: 12px;
   }
 }
 
-@media (max-width: 1120px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
+/* 1280×800 — нижняя граница спеки: шапка и отступы ужимаются, подсказка
+   уходит, чтобы контролы остались в первом экране. */
+@media (max-width: 1399px) {
+  .sheet,
+  .panelReopen {
+    right: 32px;
+    left: 32px;
   }
 
-  .sideColumn {
-    position: static;
+  .panelReopen {
+    right: 32px;
+    left: auto;
+  }
+}
+
+@media (max-height: 820px) {
+  .page {
+    padding-top: 24px;
+    padding-bottom: 8px;
+  }
+
+  .controls {
+    margin-top: 20px;
+  }
+
+  .tableWithBanner + .controls {
+    margin-top: 20px;
+  }
+
+  .hint {
+    display: none;
+  }
+
+  .banner {
+    max-height: 90px;
+  }
+
+  /* На 800 по высоте лист опускается вплотную к краю: иначе он на пару
+     пикселей накрывает карты героя. */
+  .sheet {
+    bottom: 8px;
   }
 }

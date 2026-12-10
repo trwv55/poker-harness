@@ -91,13 +91,14 @@ export function seatTitle(seat: ReplaySeat): string {
 }
 
 /**
- * Карты места для показа. Скрытые карты оппонента показываем рубашкой с
- * подписью «карты не показаны» (§7), а не пустотой.
+ * Карты места для показа. Рубашка — всё, чего источник не показал (§7): и
+ * скриншот, где карт оппонентов нет никогда (`cards_hidden`), и место, чьи
+ * карты не дошли до вскрытия. Пустого места у места быть не должно — так в
+ * макете, и так игрок понимает «карты не прочитаны», а не «карт нет».
  */
-export function cardsState(seat: ReplaySeat): 'face_up' | 'hidden' | 'none' {
+export function cardsState(seat: ReplaySeat): 'face_up' | 'hidden' {
   if (seat.cards.length > 0 && !seat.cards_hidden) return 'face_up';
-  if (seat.cards_hidden) return 'hidden';
-  return 'none';
+  return 'hidden';
 }
 
 /** Есть ли на столе скрытые карты оппонентов — для подписи под столом. */

@@ -1,26 +1,22 @@
 import type { ReplayAction } from '@/shared/api';
-import { cx } from '@/shared/lib';
 
 import styles from './ActionTag.module.css';
 
 export interface ActionTagProps {
   action: ReplayAction;
-  /** Крупнее — для тега текущего действия у места. */
-  emphasis?: boolean;
 }
 
 /**
- * Тег действия. Текст приходит готовым словом из контракта
- * (`рейз 2.3`, `колл 1.4`, `чек`, `фолд`): слово зависит от вида действия и
- * улицы, поэтому его собирает код, а не интерфейс (§4.2).
+ * Тег действия из макета: серая плашка #5E5E57, радиус 3, высота 20, текст
+ * 10/400 белым. Слово приходит готовым из контракта (`рейз 6`, `колл 1.4`,
+ * `фолд`, `чек`): его собирает код, а не интерфейс (§4.2).
+ *
+ * Олл-ин выделяем ink-заливкой — второго акцента в макете нет, а момент
+ * важен; в макете такого тега не было.
  */
-export function ActionTag({ action, emphasis = false }: ActionTagProps) {
+export function ActionTag({ action }: ActionTagProps) {
   return (
-    <span
-      className={cx(styles.tag, emphasis && styles.emphasis)}
-      data-kind={action.kind}
-      data-all-in={action.is_all_in ? 'true' : undefined}
-    >
+    <span className={styles.tag} data-kind={action.kind} data-all-in={action.is_all_in ? 'true' : undefined}>
       <span className="visually-hidden">действие: </span>
       {action.text}
     </span>

@@ -3,17 +3,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--color-card-face);
-  border: 1px solid var(--color-card-edge);
+  flex: none;
   border-radius: var(--radius-sm);
-  box-shadow: 0 1px 2px rgb(27 27 24 / 18%);
   font-family: var(--font-numeric);
+  font-weight: var(--font-numeric-weight);
   font-variant-numeric: tabular-nums;
   line-height: 1;
   user-select: none;
 }
 
+/* Лицо: макет рубашку рисует заливкой, лицо в нём не нарисовано — берём его
+   геометрию (28×38, радиус 3) и белое поле с обводкой из той же палитры. */
 .face {
+  background: var(--color-card-face);
+  border: 1px solid var(--color-card-edge);
   color: var(--color-card-black);
 }
 
@@ -23,48 +26,32 @@
 }
 
 .suit {
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .red {
   color: var(--color-card-red);
 }
 
+/* Рубашка из макета: #C0392B, радиус 3, без узора */
+.back {
+  background: var(--color-card-back);
+}
+
 .sm {
-  width: 26px;
-  height: 36px;
-  font-size: var(--font-size-sm);
+  width: 24px;
+  height: 32px;
+  font-size: 10px;
 }
 
 .md {
-  width: 34px;
-  height: 46px;
-  font-size: var(--font-size-md);
+  width: var(--card-width);
+  height: var(--card-height);
+  font-size: 11px;
 }
 
 .lg {
-  width: 52px;
-  height: 72px;
-  font-size: var(--font-size-xl);
-}
-
-.back {
-  position: relative;
-  overflow: hidden;
-  background: var(--color-card-back);
-  border-color: var(--color-card-back);
-}
-
-.backPattern {
-  position: absolute;
-  inset: 4px;
-  border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 2px;
-  background-image:
-    linear-gradient(45deg, rgb(255 255 255 / 14%) 25%, transparent 25% 75%, rgb(255 255 255 / 14%) 75%),
-    linear-gradient(45deg, rgb(255 255 255 / 14%) 25%, transparent 25% 75%, rgb(255 255 255 / 14%) 75%);
-  background-position:
-    0 0,
-    5px 5px;
-  background-size: 10px 10px;
+  width: 36px;
+  height: 50px;
+  font-size: 15px;
 }

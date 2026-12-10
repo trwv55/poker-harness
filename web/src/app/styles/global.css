@@ -14,11 +14,15 @@ body,
 
 body {
   margin: 0;
+  min-width: var(--content-min);
   background: var(--color-bg-page);
   color: var(--color-text);
   font-family: var(--font-text);
-  font-size: var(--font-size-md);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-text-weight);
   line-height: var(--line-height-normal);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: var(--numeric-feature);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -27,7 +31,7 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-heading);
-  font-weight: 600;
+  font-weight: var(--font-heading-weight);
   line-height: var(--line-height-tight);
 }
 
@@ -42,20 +46,39 @@ ol {
   list-style: none;
 }
 
+dl,
+dd {
+  margin: 0;
+}
+
 button {
   font: inherit;
   color: inherit;
 }
 
 a {
-  color: var(--color-accent);
+  color: var(--color-text);
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 3px;
 }
 
-/* Фокус обязателен и видим на любой поверхности (§7). */
+a:hover {
+  text-decoration-color: var(--color-text);
+}
+
+/* Фокус видимый на песке и на белом: ink-кольцо из палитры макета. */
 :focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  border-radius: 2px;
+}
+
+kbd {
+  padding: 0 1px;
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -80,11 +103,11 @@ a {
   border: 0;
 }
 
-/* Skip-link: видим только на фокусе, чтобы основное действие не терялось. */
+/* Skip-link: видим только на фокусе. */
 .skip-link {
   position: absolute;
   top: -100px;
-  left: 16px;
+  left: var(--page-gutter);
   z-index: 10;
   padding: 8px 16px;
   background: var(--color-surface);
@@ -94,8 +117,4 @@ a {
 
 .skip-link:focus {
   top: 16px;
-}
-
-body {
-  min-width: 1024px;
 }

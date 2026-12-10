@@ -1,89 +1,63 @@
 .seat {
-  position: relative;
   display: grid;
-  grid-template-rows: auto auto auto;
+  align-content: start;
   gap: 4px;
-  justify-items: center;
-  width: 132px;
-  padding: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: var(--seat-padding-y) var(--seat-padding-x);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-seat);
-  text-align: center;
+  text-align: left;
 }
 
-.compact {
-  width: 116px;
-}
-
+/* Героя в макете нет: выделяем ink-обводкой и бейджем «Вы» из той же палитры. */
 .hero {
-  border-color: var(--color-accent);
-  border-width: 2px;
+  border-color: var(--color-text);
 }
 
 .acting {
-  box-shadow:
-    0 0 0 3px var(--color-focus),
-    var(--shadow-seat);
+  border-color: var(--color-text);
+  box-shadow: inset 0 0 0 1px var(--color-text);
 }
 
 .head {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 16px;
 }
 
 .position {
-  font-family: var(--font-numeric);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-md);
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  color: var(--color-text-muted);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .heroTag {
-  padding: 0 6px;
-  font-size: var(--font-size-xs);
+  flex: none;
+  padding: 1px 4px;
+  font-size: 9px;
   font-weight: 700;
-  color: var(--color-accent-text);
-  background: var(--color-accent);
-  border-radius: var(--radius-pill);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--color-text);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-xs);
 }
 
 .stack {
-  color: var(--color-text);
+  line-height: var(--line-height-tight);
 }
 
-.noStack,
-.noCards {
+.noStack {
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
-}
-
-.cards {
-  display: flex;
-  gap: 4px;
-  min-height: 36px;
-  align-items: center;
-}
-
-.bet {
-  padding: 2px 8px;
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-weight: 600;
-}
-
-/* Нижняя граница спеки — 1280×800: карточки мест ужимаются, композиция цела. */
-@media (max-width: 1360px) {
-  .seat {
-    width: 120px;
-  }
-
-  .compact {
-    width: 104px;
-  }
 }

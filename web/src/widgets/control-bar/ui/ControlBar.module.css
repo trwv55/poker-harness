@@ -1,94 +1,117 @@
 .bar {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-panel);
 }
 
-.counters {
+.row {
   display: grid;
-  gap: var(--space-1);
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
 }
 
-.handBlock {
-  display: grid;
-  gap: 6px;
-}
-
-.handCounter {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.handCounterMuted {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.numeric {
-  font-family: var(--font-numeric);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text);
-  font-weight: 600;
-}
-
-.stepCounter {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-}
-
-.streetName {
-  color: var(--color-text);
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.dot {
-  opacity: 0.6;
+.leading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  font-size: var(--font-size-base);
 }
 
 .transport {
   display: flex;
+  gap: var(--gap-controls);
+  justify-self: center;
+}
+
+/* Квадратный контрол из макета: 40×40, радиус 4, белый или ink (play). */
+.button {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
-  flex-wrap: wrap;
+  width: var(--button-size);
+  height: var(--button-size);
+  padding: 0;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.primary {
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
 }
 
 .speed {
-  display: inline-flex;
-  padding: 2px;
-  margin-left: var(--space-2);
-  background: var(--color-surface-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
+  display: flex;
+  justify-self: end;
+  gap: 4px;
 }
 
 .speedButton {
-  min-width: 40px;
-  min-height: 32px;
-  padding: 0 var(--space-1);
+  min-width: 36px;
+  height: var(--button-size);
+  padding: 0 8px;
   font-family: var(--font-numeric);
   font-size: var(--font-size-sm);
-  font-weight: 600;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-pill);
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
   cursor: pointer;
 }
 
 .speedButton[aria-pressed='true'] {
-  background: var(--color-surface);
-  box-shadow: var(--shadow-seat);
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
 }
 
 .speedButton:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.4;
+}
+
+.progressRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 14px;
+}
+
+.counter {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 1360px) {
+  .row {
+    gap: var(--space-1);
+  }
 }

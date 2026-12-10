@@ -130,7 +130,7 @@ describe.skipIf(generatorViews.length === 0)('фикстуры генерато�
     const bar = screen.getByRole('region', { name: 'управление реплеером' });
     await waitFor(() => {
       expect(bar).toHaveTextContent(
-        number === null ? 'номер руки неизвестен' : `рука ${number} из ${sessionHands.length}`,
+        number === null ? 'номер руки неизвестен' : `${number} / ${sessionHands.length}`,
       );
     });
 
@@ -157,9 +157,9 @@ describe.skipIf(generatorViews.length === 0)('фикстуры генерато�
     );
 
     await screen.findByText(view.hand.hand_no);
-    const bar = screen.getByRole('region', { name: 'управление реплеером' });
+    const stepCounter = screen.getByRole('group', { name: 'шаг реплеера' });
     await waitFor(() => {
-      expect(bar).toHaveTextContent(`из ${view.frames.length}`);
+      expect(stepCounter).toHaveTextContent(`из ${view.frames.length}`);
     });
   });
 });
