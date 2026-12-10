@@ -40,6 +40,7 @@ from harness.agent.history import (
     estimate_tokens,
     frequency_numbers,
     hand_player_texts,
+    literal_equity_numbers_in,
     load_history,
     narrowings_in,
     non_equity_numbers_in,
@@ -1961,9 +1962,26 @@ def test_an_equity_equal_to_another_number_of_the_same_output_is_not_an_equity_n
 
     result = equity_result()
     groups = [result.layout[0].model_copy(update={"equity": 0.07}), result.layout[1]]
-    assert _equity_numbers(result.model_copy(update={"layout": groups}), None) == ([61.7], [])
+    assert _equity_numbers(result.model_copy(update={"layout": groups}), None) == ([61.7], [], [])
     preflop = equity_result(street=Street.PREFLOP, layout=[], preflop_equity=0.314)
-    assert _equity_numbers(preflop, None) == ([], [31.4])
+    assert _equity_numbers(preflop, None) == ([], [31.4], [])
+    literal = equity_result(
+        range_source="user_literal", layout=[], preflop_equity=None, literal_equity=0.314
+    )
+    assert _equity_numbers(literal, None) == ([], [], [31.4])
+
+
+def test_literal_equity_numbers_survive_history_round_trip_without_becoming_other_numbers():
+    from pydantic_ai.messages import ModelRequest, ToolReturnPart
+
+    messages=[ModelRequest(parts=[ToolReturnPart(
+        tool_name="equity_vs_range",tool_call_id="literal-1",content="Эквити 48.6%",
+        metadata={"calc":"equity_vs_range","allowed":[48.6,12.0],"literal_equity":[48.6]},
+    )])]
+    restored=load_history(dump_history(messages))
+    assert literal_equity_numbers_in(restored)==frozenset({48.6})
+    assert 48.6 not in non_equity_numbers_in(restored)
+    assert 12.0 in non_equity_numbers_in(restored)
 
 
 def test_a_new_flop_narrowing_resets_the_turn_narrowing():

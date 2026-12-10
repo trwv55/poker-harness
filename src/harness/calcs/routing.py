@@ -198,6 +198,7 @@ class CalcRun:
         self.discussion_session_id: int | None = None
         self.user_literal_ranges: frozenset[str] = frozenset()
         self.literal_required: bool = False
+        self.literal_error: str | None = None
         self.narrowings: list[RangeNarrowing] = list(narrowings)
         self.player_classes = player_classes
         self.results: list[CalcResult] = []
@@ -447,7 +448,7 @@ async def _perform(
         [round(100.0 * result.threshold, 1)] if isinstance(result, ThresholdResult) else []
     )
     chart: list[float] = []
-    equity, preflop_equity = _equity_numbers(result, opponent)
+    equity, preflop_equity, literal_equity = _equity_numbers(result, opponent)
     narrowed: dict[str, Any] | None = None
     if isinstance(result, OpponentRangeResult):
         chart = [round(100.0 * result.hands_share, 1), float(round(result.live_combos))]
@@ -472,29 +473,42 @@ async def _perform(
             "chart": chart,
             "equity": equity,
             "preflop_equity": preflop_equity,
+            "literal_equity": literal_equity,
             "threshold": thresholds,
             "narrowed": narrowed,
         },
     )
 
 
-def _equity_numbers(result: CalcResult, opponent: str | None) -> tuple[list[float], list[float]]:
-    """Эквити выхода в процентах, как его печатает выжимка: по категориям и одно до
-    флопа. Число, совпавшее с другим числом того же выхода (комбо, доля чарта), сюда не
-    идёт — правило эквити в проверке ответа его не касается (§14.11)."""
+def _equity_numbers(
+    result: CalcResult, opponent: str | None
+) -> tuple[list[float], list[float], list[float]]:
+    """Эквити выхода в процентах: по категориям, chart-префлоп и user-literal.
+
+    Совпавшее с другим числом того же выхода (комбо, доля чарта) не считается
+    эквити для правила о метке допущения (§14.11).
+    """
     if not isinstance(result, (OpponentRangeResult, EquityVsRangeResult)):
-        return [], []
+        return [], [], []
     found = {round(100.0 * g.equity, 1) for g in result.layout if g.equity is not None}
     update: dict[str, Any] = {
-        "layout": [g.model_copy(update={"equity": None}) for g in result.layout]
+        "layout": [g.model_copy(update={"equity": None}) for g in result.layout],
     }
     single: set[float] = set()
-    if isinstance(result, EquityVsRangeResult) and result.range_source == "chart_narrowing":
+    literal: set[float] = set()
+    if isinstance(result, EquityVsRangeResult):
         update["preflop_equity"] = None
-        if result.preflop_equity is not None:
+        update["literal_equity"] = None
+        if result.range_source == "chart_narrowing" and result.preflop_equity is not None:
             single = {round(100.0 * result.preflop_equity, 1)}
+        elif result.range_source == "user_literal":
+            total = result.literal_equity
+            if total is None:
+                total = result.preflop_equity
+            if total is not None:
+                literal = {round(100.0 * total, 1)}
     plain = agent_digest(result.model_copy(update=update), opponent=opponent).allowed
-    return sorted(found - plain), sorted(single - plain)
+    return sorted(found - plain), sorted(single - plain), sorted(literal - plain)
 
 
 def _window(window: WindowArg, session_id: int) -> Window:
@@ -805,25 +819,26 @@ def tools_for(
         added_reason: str | None = None,
         mode: Literal["chart", "literal"] = "chart",
     ) -> str | ToolReturn:
-        """Сужение диапазона соперника вами и эквити вашей руки против каждой категории
-        суженного — одного общего числа после флопа нет; до флопа — одно эквити.
+        """Эквити руки против диапазона на выбранной улице.
 
-        Классы — только из стартового диапазона `opponent_range` этого соперника и
-        без весов: доли берутся из чарта. Сужение — допущение. Тёрн сужается только из
-        вашего сужения флопа этого соперника в этой руке, ривер — из сужения тёрна (если
-        на тёрне ставок не было — и из сужения флопа): без него — отказ, сначала сузьте
-        предыдущую улицу. Новое сужение ранней улицы сбрасывает сужения поздних.
+        `mode=literal` считает весь явно написанный игроком диапазон с заданными им
+        весами и возвращает одно эквити на префлопе, флопе, тёрне или ривере.
+        `mode=chart` сохраняет сужение стартового диапазона по чарту: до флопа
+        возвращается одно эквити, а после флопа — эквити по категориям суженного.
+        У chart-режима тёрн сужается только из сужения флопа этого соперника в этой
+        руке, ривер — из сужения тёрна (если на тёрне ставок не было — и из сужения
+        флопа). Новое сужение ранней улицы сбрасывает сужения поздних.
 
         Args:
             opponent_position: позиция соперника за столом, как в сводке разбора.
             street: улица точки решения; борд и ваши карты берутся из руки.
-            hands: классы рук и имена категорий из раскладки `opponent_range` этой улицы
-                через запятую, вперемешку, например «трипс, гатшот -T7o,
-                AA, A5s-A2s»; «-<класс>» убирает класс из названного.
+            hands: в режиме chart — классы рук и имена категорий из раскладки
+                `opponent_range`; в literal — диапазон, явно указанный игроком.
             added: классы вне чарта: которые игрок сам назвал в своём сообщении
                 («22-77») — по его просьбе, или ваши — тогда с `added_reason`.
-            mode: chart сохраняет веса чарта; literal считает явно заданный игроком диапазон
-                с его весами (по умолчанию 100%), только префлоп, без чарта.
+            mode: chart сужает диапазон по чарту и сохраняет поведение по категориям;
+                literal считает явный диапазон игрока с его весами (без веса — 100%)
+                на любой улице, без чарта.
             added_reason: ваша причина добавить классы `added` вне чарта, одной фразой
                 («на низких лимитах BB часто коллирует пары, которые по GTO 3-бетит»);
                 без неё `added` — только классы, названные игроком.
@@ -833,12 +848,15 @@ def tools_for(
         # Позиция — верхним регистром на границе инструмента: «bb» — тот же BB
         # (`test_a_lower_case_position_is_the_same_opponent`).
         opponent_position = opponent_position.upper()
+        if run_state.literal_error is not None:
+            return (
+                f'Запись literal диапазона не прочитана: {run_state.literal_error}. '
+                'Уточните её, диапазон из прошлой реплики не подставлен.'
+            )
         if mode == 'chart' and run_state.literal_required:
             return 'Игрок задал literal диапазон: нужен mode=literal, чартовые веса не подставляются.'
         if mode == 'literal':
             from harness.agent.literal_range import canonical_literal
-            if street is not Street.PREFLOP:
-                return 'Literal диапазон поддержан только до флопа; чартовая замена не выполняется.'
             try:
                 literal = canonical_literal(hands)
             except ValueError as exc:

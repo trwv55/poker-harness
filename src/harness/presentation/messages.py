@@ -3001,6 +3001,26 @@ def _equity_answer(result: EquityVsRangeResult, trim: bool = False) -> list[str]
     """Сужение и эквити по его категориям — одного общего числа нет (спека 2026-10-24,
     §14.4; `test_agent_numbers_print_the_chart_range_and_the_equity_by_category`); до флопа
     — одно эквити с «(допущение)» (§14.11; `test_agent_numbers_print_the_preflop_equity`)."""
+    if result.range_source == "user_literal":
+        total = result.literal_equity
+        if total is None:
+            total = result.preflop_equity
+        if total is None:
+            return [
+                (
+                    f"На {_STREET_WORD[result.street]} против заданного вами диапазона "
+                    f"{result.opponent_position} ({result.range_text}); веса взяты из записи "
+                    "пользователя."
+                )
+            ]
+        return [
+            (
+                f"Эквити вашей руки при вскрытии на {_STREET_WORD[result.street]} против "
+                f"заданного вами диапазона {result.opponent_position} ({result.range_text}), "
+                f"веса из записи пользователя: {_calc_pct(100.0 * total, trim)} "
+                "(допущение)."
+            )
+        ]
     parts = [
         f"{RANGE_CATEGORY_NAMES[group.category]} — {round(group.combos)} комбо, "
         f"{_calc_pct(100.0 * group.equity, trim)}"
@@ -3115,7 +3135,12 @@ def agent_turn_msg(
     if results:
         # Расчёт, вызванный дважды, называется один раз: подпись — какие
         # расчёты, а не сколько раз.
-        names = list(dict.fromkeys(_CALC_WORD[r.calc] for r in results))
+        names = list(dict.fromkeys(
+            "эквити руки против заданного диапазона"
+            if isinstance(r, EquityVsRangeResult) and r.range_source == "user_literal"
+            else _CALC_WORD[r.calc]
+            for r in results
+        ))
         signature = "Посчитано: " + ", ".join(names) + "."
     else:
         sources = [

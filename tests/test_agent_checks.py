@@ -1468,6 +1468,14 @@ def test_the_preflop_equity_needs_the_mark():
     assert _check("Против этих рук у вас 31.4% (допущение).", **kw) == []
 
 
+def test_literal_postflop_equity_needs_the_mark_and_rejects_an_invented_percentage():
+    equity=frozenset({48.6})
+    kw={"allowed":equity,"calc_numbers":equity,"literal_equity_numbers":equity}
+    assert any(ASSUMPTION_MARK in v for v in _check("На тёрне эквити — 48.6%.",**kw))
+    assert _check("На тёрне эквити — 48.6% (допущение).",**kw)==[]
+    assert _check("На тёрне эквити — 50% (допущение).",**kw)
+
+
 def test_his_likely_continuations_need_the_mark():
     """«Против его вероятных продолжений у вас от 22% до 61%» — утверждение, что
     соперник продолжает (§14.5): «у вас» его не освобождает, метка нужна."""

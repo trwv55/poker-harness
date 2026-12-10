@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -28,6 +29,7 @@ from harness.agent.history import (
     frequency_numbers,
     hand_boundary,
     hand_player_texts,
+    literal_equity_numbers_in,
     merged_requests,
     narrowings_in,
     non_equity_numbers_in,
@@ -39,10 +41,10 @@ from harness.agent.history import (
     threshold_decided,
     threshold_numbers_in,
 )
-from harness.agent.literal_range import user_literal_ranges
+from harness.agent.literal_range import user_literal_range_error, user_literal_ranges
 from harness.analysis.opponent_range import classes_named
 from harness.calcs.routing import CalcRun, tools_for
-from harness.contracts import CalcName, CalcResult, ModelOutput
+from harness.contracts import CalcName, CalcResult, EquityVsRangeResult, ModelOutput
 from harness.explanation.agent_checks import (
     STAT_LABEL,
     AgentContext,
@@ -74,6 +76,22 @@ _SPOT_ADVICE_RE = re.compile(
     r"\b(?:колл|фолд)\s+есть\b|\bя\s+бы\s+(?:коллировал|сбросил|пасовал)\b",
     re.IGNORECASE
 )
+_PERCENT_MENTION_RE = re.compile(
+    r"(?<![\d.,])(?P<value>\d+(?:[.,]\d+)?)\s*(?:%|процент\w*)", re.IGNORECASE
+)
+
+
+def _mentions_literal_equity(text: str, equities: Sequence[float]) -> bool:
+    """Есть ли в прозе целый или дробный процент, совпавший с literal-эквити."""
+    expected = {round(value * 100.0, 1) for value in equities}
+    for match in _PERCENT_MENTION_RE.finditer(text):
+        raw = match.group("value")
+        value = float(raw.replace(",", "."))
+        if round(value, 1) in expected:
+            return True
+        if raw.isdigit() and any(math.floor(number + 0.5 + 1e-9) == int(raw) for number in expected):
+            return True
+    return False
 
 
 class AgentDraft(ModelOutput, BaseModel):
@@ -239,6 +257,7 @@ def _draft_violations(
         chart_numbers=chart_numbers_in(messages),
         equity_numbers=equity_numbers_in(messages),
         preflop_equity_numbers=preflop_equity_numbers_in(messages),
+        literal_equity_numbers=literal_equity_numbers_in(messages),
         other_numbers=non_equity_numbers_in(messages)
         | (context.allowed | context.threshold_numbers if context is not None else frozenset()),
         threshold_numbers=threshold_numbers_in(messages)
@@ -340,7 +359,8 @@ async def run_agent_turn(
     )
     literal_texts = [*hand_player_texts(history, analysis_id), text] if analysis_id is not None else [text]
     run_state.user_literal_ranges = user_literal_ranges(literal_texts)
-    run_state.literal_required = bool(user_literal_ranges([text]))
+    run_state.literal_error = user_literal_range_error(text)
+    run_state.literal_required = bool(user_literal_ranges([text])) or run_state.literal_error is not None
     tools = [*tools_for(db, player_id, session_id, run_state), *extra_tools]
     # Другая рука, чем у прошлого хода вечера, — отметка перед вопросом (решение
     # владельца 2026-10-15); она в реплике хода и уйдёт с ней в историю.
@@ -401,6 +421,20 @@ async def run_agent_turn(
         state = "prose"
     else:
         state = "numbers"
+    literal_equities = [
+        result.literal_equity if result.literal_equity is not None else result.preflop_equity
+        for result in run_state.results
+        if isinstance(result, EquityVsRangeResult) and result.range_source == "user_literal"
+    ]
+    literal_equities = [value for value in literal_equities if value is not None]
+    if (
+        state == "prose"
+        and literal_equities
+        and re.search(r"\b(?:эквити|equity)\b", text, re.IGNORECASE)
+        and prose is not None
+        and not _mentions_literal_equity(prose, literal_equities)
+    ):
+        state, prose = "numbers", None
     # Блок показывается, только если прошёл сам и прошла проза; не прошёл только
     # блок — проза идёт без него (решение владельца 2026-10-15). Проза взята из
     # первого черновика — его блок не прошёл, а блок второго к ней не относится.

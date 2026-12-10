@@ -124,7 +124,8 @@ async def test_analysis_failure_resume_uses_same_enriched_without_ocr_or_replay(
     assert await scalar(intake.db_factory,'select count(*) from analyses')==0
     assert await scalar(intake.db_factory,'select last_analysis_id from sessions') is None
     assert isinstance(deps.sender,FakeSender)
-    assert any('временно недоступен' in m.text for m in deps.sender.sent)
+    assert any('Код: analysis_failed' in m.text and 'рука сохранена' in m.text
+        for m in deps.sender.sent), [m.text for m in deps.sender.sent]
     monkeypatch.setattr(pipeline,'_analyze_hand_with_cache',original)
     monkeypatch.setattr('harness.worker.pokerdom.process_pokerdom',MagicMock(side_effect=AssertionError('second replay forbidden')))
     await enqueue_image(intake,USER,IMAGE,'',original=True)

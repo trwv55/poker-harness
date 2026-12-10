@@ -5,7 +5,11 @@ import pytest
 from pydantic import ValidationError
 
 from harness import calcs
-from harness.agent.literal_range import canonical_literal, user_literal_ranges
+from harness.agent.literal_range import (
+    canonical_literal,
+    user_literal_range_error,
+    user_literal_ranges,
+)
 from harness.analysis import analyze_hand
 from harness.analysis.charts import parse_range
 from harness.analysis.opponent_range import hero_cards, live_combos
@@ -30,14 +34,29 @@ def test_literal_quote_normalization(text):
     assert user_literal_ranges(['какое эквити против Васи'])==frozenset()
 
 
+def test_malformed_explicit_literal_is_not_silently_shortened_or_ignored():
+    malformed='диапазон AA:2'
+    assert user_literal_ranges([malformed])==frozenset()
+    assert user_literal_range_error(malformed) is not None
+    overlap='диапазон KJs+, KQs'
+    assert user_literal_ranges([overlap])==frozenset()
+    assert 'назван дважды' in (user_literal_range_error(overlap) or '')
+
+
 @pytest.mark.parametrize('patch',[{'mode':'literal'}, {'mode':'chart','literal_source':'QQ+'},
- {'mode':'literal','literal_source':'QQ+','street':Street.FLOP},
  {'mode':'literal','literal_source':'QQ+','added':'AKs'},
  {'mode':'literal','literal_source':'QQ+','hands':''},
  {'mode':'literal','literal_source':'QQ+','analysis_id':0}])
 def test_source_modes_reject_ambiguous_parameters(patch):
     data={'analysis_id':1,'opponent_position':'BB','street':Street.PREFLOP,'hands':'QQ+'}
     with pytest.raises(ValidationError):EquityVsRangeParams(**(data|patch))
+
+
+@pytest.mark.parametrize('street',[Street.FLOP,Street.TURN,Street.RIVER])
+def test_literal_contract_accepts_postflop_streets(street):
+    params=EquityVsRangeParams(analysis_id=1,opponent_position='BB',street=street,
+        hands='QQ+',mode='literal',literal_source='QQ+')
+    assert params.street is street
 
 
 async def test_literal_uses_all_weights_no_chart_and_exact_dead_cards(db,monkeypatch):
@@ -58,6 +77,10 @@ async def test_literal_uses_all_weights_no_chart_and_exact_dead_cards(db,monkeyp
     assert seen and set(seen[0].weights.values())=={1.0}
     assert result.range_source=='user_literal'
     assert result.live_combos==live_combos(parse_range(notation),hero_cards(hand.hand))
+    assert result.preflop_equity is not None and result.literal_equity is None
+    old_serialized=result.model_dump(mode='json')
+    old_serialized.pop('literal_equity')
+    assert EquityVsRangeResult.model_validate(old_serialized).literal_equity is None
     digest=agent_digest(result)
     assert 'Явный диапазон пользователя (допущение)' in digest.text
     assert 'Веса взяты из записи пользователя' in digest.text
@@ -65,6 +88,160 @@ async def test_literal_uses_all_weights_no_chart_and_exact_dead_cards(db,monkeyp
     assert 'сужение диапазона агентом' not in digest.text
     with pytest.raises(ValueError):await calcs.run(db,player+1,EquityVsRangeParams(
         analysis_id=aid,opponent_position='BB',street=Street.PREFLOP,hands=notation,mode='literal',literal_source=notation))
+
+
+@pytest.mark.parametrize('street, expected_board',[
+    (Street.PREFLOP, []),
+    (Street.FLOP, ['Qc','7d','2s']),
+    (Street.TURN, ['Qc','7d','2s','9h']),
+    (Street.RIVER, ['Qc','7d','2s','9h','3c']),
+])
+async def test_literal_passes_only_the_requested_streets_board(db,monkeypatch,street,expected_board):
+    player,sid=await _player_with_session(db,tg_user_id=45100+list(Street).index(street))
+    aid=await stored_analysis(db,session_id=sid)
+    enriched=await AnalysesRepo(db).enriched_hand(aid,player)
+    assert enriched is not None
+    hand=enriched.hand.model_copy(update={'boards':{
+        Street.FLOP:['Qc','7d','2s'],Street.TURN:['9h'],Street.RIVER:['3c']}})
+    async def selected_hand(*_args):return hand
+    monkeypatch.setattr(calcs,'_analysed_hand',selected_hand)
+    seen=[]
+    def fake_equity(hero,rng,board,**_kwargs):
+        seen.append((tuple(hero),list(board),rng))
+        return .375
+    monkeypatch.setattr(calcs,'equity_vs_range',fake_equity)
+    result=await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position='BB',
+        street=street,hands='QQ+',mode='literal',literal_source='QQ+'))
+    assert seen and seen[0][:2]==(('Kd','Tc'),expected_board)
+    assert result.live_combos==live_combos(parse_range('QQ+'),['Kd','Tc',*expected_board])
+    if street is Street.PREFLOP:
+        assert result.preflop_equity==.375 and result.literal_equity is None
+    else:
+        assert result.preflop_equity is None and result.literal_equity==.375
+
+
+async def test_literal_rejects_invalid_visible_cards_before_simulation(db,monkeypatch):
+    player,sid=await _player_with_session(db,tg_user_id=45110)
+    aid=await stored_analysis(db,session_id=sid)
+    enriched=await AnalysesRepo(db).enriched_hand(aid,player)
+    assert enriched is not None
+    base=enriched.hand.model_copy(update={'boards':{
+        Street.FLOP:['Qc','7d','2s'],Street.TURN:['9h'],Street.RIVER:['3c']}})
+    cases=[
+        (base.model_copy(update={'dealt':{'Hero':[]}}),Street.FLOP,'две известные'),
+        (base.model_copy(update={'boards':{Street.FLOP:['Qc','7d']}}),Street.FLOP,'должно быть 3 карт'),
+        (base.model_copy(update={'boards':{Street.FLOP:['Qc','7d','2s']}}),Street.TURN,'на тёрне'),
+        (base.model_copy(update={'boards':{Street.FLOP:['Kd','7d','2s']}}),Street.FLOP,'пересекаются'),
+    ]
+    calls=[]
+    def fail_if_simulated(*_args,**_kwargs):
+        calls.append(True)
+        raise AssertionError('invalid visible cards reached the simulator')
+    monkeypatch.setattr(calcs,'equity_vs_range',fail_if_simulated)
+    for hand,street,message in cases:
+        async def selected_hand(*_args,hand=hand):return hand
+        monkeypatch.setattr(calcs,'_analysed_hand',selected_hand)
+        with pytest.raises(ValueError,match=message):
+            await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position='BB',
+                street=street,hands='QQ+',mode='literal',literal_source='QQ+'))
+    assert calls==[]
+
+
+@pytest.mark.parametrize('position',['UTG+2','BTN'])
+async def test_literal_rejects_a_missing_or_hero_opponent_position(db,monkeypatch,position):
+    player,sid=await _player_with_session(db,tg_user_id=45114+int(position=='BTN'))
+    aid=await stored_analysis(db,session_id=sid)
+    calls=[]
+    def fail_if_simulated(*_args,**_kwargs):
+        calls.append(True)
+        raise AssertionError('invalid opponent position reached the simulator')
+    monkeypatch.setattr(calcs,'equity_vs_range',fail_if_simulated)
+    with pytest.raises(ValueError,match='opponent position absent or belongs to hero'):
+        await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position=position,
+            street=Street.PREFLOP,hands='QQ+',mode='literal',literal_source='QQ+'))
+    assert calls==[]
+
+
+async def test_literal_refuses_a_range_blocked_by_hero_and_board(db,monkeypatch):
+    player,sid=await _player_with_session(db,tg_user_id=45111)
+    aid=await stored_analysis(db,session_id=sid)
+    enriched=await AnalysesRepo(db).enriched_hand(aid,player)
+    assert enriched is not None
+    hand=enriched.hand.model_copy(update={
+        'dealt':{'Hero':['As','Kd']},
+        'boards':{Street.FLOP:['Ah','Ad','2c'],Street.TURN:['Ac'],Street.RIVER:['3d']},
+    })
+    async def selected_hand(*_args):return hand
+    monkeypatch.setattr(calcs,'_analysed_hand',selected_hand)
+    def fail_if_simulated(*_args,**_kwargs):raise AssertionError('blocked range reached the simulator')
+    monkeypatch.setattr(calcs,'equity_vs_range',fail_if_simulated)
+    with pytest.raises(ValueError,match='no live combinations'):
+        await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position='BB',
+            street=Street.RIVER,hands='AA',mode='literal',literal_source='AA'))
+
+
+async def test_literal_weighted_river_anchor_and_shared_royal_flush(db,monkeypatch):
+    player,sid=await _player_with_session(db,tg_user_id=45112)
+    aid=await stored_analysis(db,session_id=sid)
+    enriched=await AnalysesRepo(db).enriched_hand(aid,player)
+    assert enriched is not None
+    hands=[
+        (['Ts','Td'],{Street.FLOP:['2d','Jd','Ah'],Street.TURN:['5d'],Street.RIVER:['3c']},
+         'AA, 99:0.5',6.0,.5),
+        (['2c','3c'],{Street.FLOP:['As','Ks','Qs'],Street.TURN:['Js'],Street.RIVER:['Ts']},
+         '44',6.0,.5),
+    ]
+    for hero,boards,notation,combos,equity in hands:
+        hand=enriched.hand.model_copy(update={'dealt':{'Hero':hero},'boards':boards})
+        async def selected_hand(*_args,hand=hand):return hand
+        monkeypatch.setattr(calcs,'_analysed_hand',selected_hand)
+        result=await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position='BB',
+            street=Street.RIVER,hands=notation,mode='literal',literal_source=notation))
+        assert result.live_combos==combos
+        assert result.literal_equity==pytest.approx(equity,abs=.01)
+
+
+async def test_literal_turn_cache_ignores_future_and_showdown_cards_but_keys_board_and_weights(
+    db,monkeypatch
+):
+    from harness.analysis.charts import to_notation
+
+    player,sid=await _player_with_session(db,tg_user_id=45113)
+    aid=await stored_analysis(db,session_id=sid)
+    enriched=await AnalysesRepo(db).enriched_hand(aid,player)
+    assert enriched is not None
+    base=enriched.hand.model_copy(update={'boards':{
+        Street.FLOP:['Qc','7d','2s'],Street.TURN:['9h'],Street.RIVER:['3c']}})
+    selected=base
+    async def selected_hand(*_args):return selected
+    monkeypatch.setattr(calcs,'_analysed_hand',selected_hand)
+    seen=[]
+    def count(hero,rng,board,**_kwargs):
+        seen.append((tuple(hero),list(board),to_notation(rng)))
+        return .42
+    monkeypatch.setattr(calcs,'equity_vs_range',count)
+
+    async def calculate(notation='QQ+, AKs, AKo'):
+        return await calcs.run(db,player,EquityVsRangeParams(analysis_id=aid,opponent_position='BB',
+            street=Street.TURN,hands=notation,mode='literal',literal_source=notation))
+
+    await calculate()
+    changed_future=base.model_copy(update={
+        'boards':{Street.FLOP:['Qc','7d','2s'],Street.TURN:['9h'],Street.RIVER:['4s']},
+        'dealt':{'Hero':['Kd','Tc'],'P2':['As','Ah']},
+    })
+    selected=changed_future
+    await calculate()
+    await calculate()
+    assert len(seen)==1
+    assert seen[0][:2]==(('Kd','Tc'),['Qc','7d','2s','9h'])
+
+    selected=base.model_copy(update={'boards':{
+        Street.FLOP:['Qc','7d','2s'],Street.TURN:['8h'],Street.RIVER:['3c']}})
+    await calculate()
+    assert len(seen)==2
+    await calculate('QQ+, AKs:0.5, AKo')
+    assert len(seen)==3
 
 
 async def test_tool_literal_current_owner_quote_guard_and_no_chart_fallback(db):
@@ -78,12 +255,124 @@ async def test_tool_literal_current_owner_quote_guard_and_no_chart_fallback(db):
     tool: Any=next(t.function for t in tools_for(db,player,sid,state) if t.name=='equity_vs_range')
     assert 'mode=literal' in await tool(opponent_position='BB',street=Street.PREFLOP,hands='QQ+,AK')
     assert 'явно написанная' in await tool(opponent_position='BB',street=Street.PREFLOP,hands='22',mode='literal')
-    assert 'только до флопа' in await tool(opponent_position='BB',street=Street.FLOP,hands='QQ+,AK',mode='literal')
+    flop=await tool(opponent_position='BB',street=Street.FLOP,hands='QQ+,AK',mode='literal')
+    assert not isinstance(flop,str)
+    last=state.results[-1]
+    assert isinstance(last,EquityVsRangeResult)
+    assert last.literal_equity is not None
     output=await tool(opponent_position='BB',street=Street.PREFLOP,hands='qq+, ak',mode='literal')
     assert not isinstance(output,str)
     assert state.narrowings==[]
     await SessionsRepo(db).select_context(sid,player)
     assert 'Текущая рука изменилась' in await tool(opponent_position='BB',street=Street.PREFLOP,hands='QQ+,AK',mode='literal')
+
+
+async def test_tool_malformed_literal_requires_correction_without_using_a_previous_range(db):
+    player,sid=await _player_with_session(db,tg_user_id=45003)
+    aid=await stored_analysis(db,session_id=sid)
+    revision=await SessionsRepo(db).select_context(sid,player)
+    await SessionsRepo(db).publish_analysis(sid,player,revision,aid)
+    state=CalcRun(max_calcs=8,sizes_from=frozenset(),analysis_id=aid)
+    state.user_literal_ranges=user_literal_ranges(['диапазон QQ+'])
+    state.literal_error=user_literal_range_error('диапазон AA:2')
+    state.literal_required=True
+    tool: Any=next(t.function for t in tools_for(db,player,sid,state) if t.name=='equity_vs_range')
+    response=await tool(opponent_position='BB',street=Street.PREFLOP,hands='QQ+',mode='literal')
+    assert 'некорректный вес' in response
+    assert 'не подставлен' in response
+    assert state.results==[]
+    assert state.narrowings==[]
+
+
+async def test_synthetic_gg_hand_history_runs_literal_turn_through_the_agent(db_factory):
+    from pydantic_ai.models.function import FunctionModel
+
+    from harness.agent.history import (
+        dump_history,
+        literal_equity_numbers_in,
+        load_history,
+        narrowings_in,
+    )
+    from harness.agent.run import run_agent_turn
+    from harness.analysis import analyze_hand
+    from harness.calcs.routing import CalcRun, tools_for
+    from harness.contracts import EquityVsRangeParams
+    from harness.engine import enrich
+    from harness.memory.repos import HandsRepo, PlayersRepo
+    from harness.normalizer import normalize
+    from harness.parsers.hh_parser import parse_hand
+    from harness.platform.llm import LLM
+    from harness.presentation.messages import agent_turn_msg
+    from tests.test_agent import _TurnScript
+    from tests.test_hh_parser import SYNTHETIC_LITERAL_HH
+    from tests.test_question_routing import _TEST_CFG, _scope
+
+    hh=SYNTHETIC_LITERAL_HH
+
+    async with db_factory() as db:
+        player_id,session_id,trace_id=await _scope(db,45120)
+        raw=parse_hand(hh,source_ref='synthetic-literal.txt')
+        assert raw.unknown_lines==[]
+        enriched=enrich(normalize(raw))
+        assert enriched.hand.boards[Street.TURN]==['9h']
+        hand_id=await HandsRepo(db).save_raw(session_id=session_id,raw=raw)
+        await HandsRepo(db).save_canonical(hand_id,enriched.hand)
+        await HandsRepo(db).save_enriched(hand_id,enriched)
+        analysis_id=await AnalysesRepo(db).save(hand_id=hand_id,result=analyze_hand(enriched),
+            decision_points=enriched.report.decision_points)
+        revision=await SessionsRepo(db).select_context(session_id,player_id)
+        assert await SessionsRepo(db).publish_analysis(session_id,player_id,revision,analysis_id)
+        await db.commit()
+        context=agent_context(analyze_hand(enriched),enriched)
+        question='Какое эквити на тёрне против диапазона BB AA, 99:0.5?'
+        script=_TurnScript([
+            ([('equity_vs_range',{'opponent_position':'BB','street':'turn',
+                'hands':'AA, 99:0.5','mode':'literal'})], 'Готово.'),
+        ])
+        llm=LLM(_TEST_CFG,db_factory,model_override=FunctionModel(script))
+        turn=await run_agent_turn(db,llm,player_id=player_id,session_id=session_id,
+            trace_id=trace_id,text=question,history=[],context=context,analysis_id=analysis_id,
+            system_prompt='Синтетический системный промпт')
+        assert turn.state=='numbers'
+        result=turn.results[0]
+        assert isinstance(result,EquityVsRangeResult)
+        assert result.street is Street.TURN and result.range_source=='user_literal'
+        assert result.live_combos==7.5 and result.literal_equity is not None
+        assert turn.calls[0]['zone']=='assuming'
+        assert turn.calls[0]['params']['mode']=='literal'
+        assert narrowings_in(turn.messages)==[]
+        restored=load_history(dump_history(turn.saved_messages(None)))
+        assert literal_equity_numbers_in(restored)=={round(100*result.literal_equity,1)}
+        visible=agent_turn_msg(turn.state,turn.prose,turn.results,from_context=turn.from_context,
+            job_id=1).text
+        assert 'Тёрн' in visible and 'BB' in visible and 'AA' in visible and '99:0.5' in visible
+        assert '(допущение)' in visible
+
+        stranger=await PlayersRepo(db).get_or_create(tg_user_id=45121)
+        with pytest.raises(ValueError,match='разбора этой руки нет'):
+            await calcs.run(db,stranger.id,EquityVsRangeParams(analysis_id=analysis_id,
+                opponent_position='BB',street=Street.TURN,hands='AA, 99:0.5',mode='literal',
+                literal_source='AA, 99:0.5'))
+
+        replacement_raw=parse_hand(hh.replace('SYNTH-LITERAL-1','SYNTH-LITERAL-2'),
+            source_ref='synthetic-literal-2.txt')
+        replacement=enrich(normalize(replacement_raw))
+        replacement_hand_id=await HandsRepo(db).save_raw(session_id=session_id,raw=replacement_raw)
+        await HandsRepo(db).save_canonical(replacement_hand_id,replacement.hand)
+        await HandsRepo(db).save_enriched(replacement_hand_id,replacement)
+        replacement_id=await AnalysesRepo(db).save(hand_id=replacement_hand_id,
+            result=analyze_hand(replacement),decision_points=replacement.report.decision_points)
+        revision=await SessionsRepo(db).select_context(session_id,player_id)
+        assert await SessionsRepo(db).publish_analysis(session_id,player_id,revision,replacement_id)
+        stale=CalcRun(max_calcs=8,sizes_from=frozenset(),analysis_id=analysis_id)
+        stale.user_literal_ranges=user_literal_ranges([question])
+        stale.literal_required=True
+        stale.discussion_session_id=session_id
+        equity_tool: Any=next(tool.function for tool in tools_for(db,player_id,session_id,stale)
+            if tool.name=='equity_vs_range')
+        refusal=await equity_tool(opponent_position='BB',street=Street.TURN,
+            hands='AA, 99:0.5',mode='literal')
+        assert 'Текущая рука изменилась' in refusal
 
 
 def test_exact_call_context_labels_pre_action_bank_and_registers_numbers():
@@ -135,22 +424,57 @@ async def test_persisted_vision_two_followups_use_exact_context_and_literal_tool
         trace_id=await db.scalar(text('select id from traces limit 1'))
         await db.commit()
         # Model double chooses the production tool by its real schema; no API.
-        script=_TurnScript([([], 'Точный банк перед вашим действием уже включает ставку соперника.'),
+        script=_TurnScript([
+            ([], 'Точный банк перед вашим действием уже включает ставку соперника.'),
+            ([('equity_vs_range',{'opponent_position':'BB','street':'river','hands':'QQ+, AK','mode':'literal'})],
+             'Расчёт для диапазона пользователя готов (допущение).'),
             ([('equity_vs_range',{'opponent_position':'BB','street':'preflop','hands':'QQ+, AK','mode':'literal'})],
-             'Расчёт для диапазона пользователя готов (допущение).')])
+             'Эквити против этого диапазона рассчитано.'),
+        ])
         llm=LLM(_TEST_CFG,intake.db_factory,model_override=FunctionModel(script))
         first=await run_agent_turn(db,llm,player_id=job.player_id,session_id=job.session_id,
             trace_id=trace_id,text='Шансы банка перед моим коллом на ривере?',history=[],context=context,
             analysis_id=state.last_analysis_id,system_prompt='Синтетический системный промпт')
         assert first.state=='prose' and first.from_context
         second=await run_agent_turn(db,llm,player_id=job.player_id,session_id=job.session_id,
-            trace_id=trace_id,text='Эквити до флопа против диапазона BB QQ+, AK',
+            trace_id=trace_id,text='Какое эквити на ривере против диапазона BB QQ+, AK?',
             history=load_history(dump_history(first.saved_messages(None))),context=context,
             analysis_id=state.last_analysis_id,system_prompt='Синтетический системный промпт')
-        assert second.state=='prose'
+        assert second.state=='numbers' and second.prose is None
         assert isinstance(second.results[0],EquityVsRangeResult)
         assert second.results[0].range_source=='user_literal'
+        assert second.results[0].street is Street.RIVER
+        assert second.results[0].literal_equity is not None
+        assert second.results[0].preflop_equity is None
         assert second.calls[0]['params']['analysis_id']==state.last_analysis_id
         assert second.calls[0]['params']['mode']=='literal'
+        assert second.calls[0]['zone']=='assuming'
+        assert 'QQ' in second.results[0].range_text
+        assert await db.scalar(text('select count(*) from hands'))==1
+        assert await db.scalar(text('select count(*) from analyses'))==1
+        from harness.agent.history import literal_equity_numbers_in, narrowings_in
+        from harness.presentation.messages import agent_turn_msg
+        equity_pct=round(100*second.results[0].literal_equity,1)
+        assert literal_equity_numbers_in(load_history(dump_history(second.saved_messages(None))))=={equity_pct}
+        assert narrowings_in(second.messages)==[]
+        shown=agent_turn_msg(second.state,second.prose,second.results,from_context=second.from_context,
+            job_id=job.id)
+        assert 'Ривер' in shown.text and 'BB' in shown.text and 'заданного вами диапазона' in shown.text
+        assert f'{equity_pct:g}%' in shown.text and '(допущение)' in shown.text
+        repeat_script=_TurnScript([
+            ([('equity_vs_range',{'opponent_position':'BB','street':'preflop',
+                'hands':'QQ+, AK','mode':'literal'})], 'Эквити против этого диапазона рассчитано (допущение).'),
+        ])
+        repeat_llm=LLM(_TEST_CFG,intake.db_factory,model_override=FunctionModel(repeat_script))
+        third=await run_agent_turn(db,repeat_llm,player_id=job.player_id,session_id=job.session_id,
+            trace_id=trace_id,text='А до флопа какое эквити против того же диапазона BB?',
+            history=load_history(dump_history(second.saved_messages(None))),context=context,
+            analysis_id=state.last_analysis_id,system_prompt='Синтетический системный промпт')
+        assert third.state=='numbers'
+        third_result=third.results[0]
+        assert isinstance(third_result,EquityVsRangeResult)
+        assert third_result.range_source=='user_literal'
+        assert third_result.preflop_equity is not None
+        assert third_result.literal_equity is None
         assert await db.scalar(text('select count(*) from hands'))==1
         assert await db.scalar(text('select count(*) from analyses'))==1
