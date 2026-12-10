@@ -32,10 +32,20 @@ export function HandListPage() {
     tournamentsResource.state.status === 'success' ? tournamentsResource.state.data.items : null;
 
   const requested = Number.parseInt(searchParams.get('tournament_id') ?? '', 10);
+  /**
+   * Без `tournament_id` открываем турнир с наибольшим числом рук, а не первый
+   * из ответа: API отдаёт турниры по убыванию id, и самый новый часто содержит
+   * одну-две руки — список выглядел бы пустым при 414 руках в базе.
+   */
+  const defaultTournament = tournaments?.reduce<TournamentItem | null>(
+    (best, tournament) =>
+      best === null || tournament.hands_total > best.hands_total ? tournament : best,
+    null,
+  );
   const selectedId =
     Number.isInteger(requested) && requested > 0
       ? requested
-      : (tournaments?.[0]?.id ?? null);
+      : (defaultTournament?.id ?? tournaments?.[0]?.id ?? null);
 
   const handsResource = useAsyncResource<HandList>(
     () =>

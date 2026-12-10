@@ -55,6 +55,12 @@ pnpm build       # tsc --noEmit && vite build
 - иначе — живой API: `/api/hands`, `/api/hands/{id}`, `/api/tournaments` через
   Vite-прокси (§5), `VITE_API_BASE_URL` переопределяет базу.
 
+Живой API (`harness/api`) ограничивает `limit` значением 500
+(`src/harness/api/routes.py`) — экран просит 200 для списка и 500 для соседей,
+так что предел не превышается. Три руки в dev-базе живут только в сессии
+(`tournament_id = null`), поэтому в турнирный список §5 они не попадают: они
+открываются прямым адресом, и тогда контекст списка берётся из `session_id`.
+
 Контекст списка на экране реплеера: у руки из HH — `tournament_id`, у
 скриншотной руки `tournament_id = null`, и «рука k из M» с соседями даёт
 `session_id` (`GET /api/hands?session_id=`). Если номера нет (`hand_index: null`,
