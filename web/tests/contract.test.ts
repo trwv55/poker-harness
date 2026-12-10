@@ -177,6 +177,23 @@ describe('§4.2 реплеер', () => {
     expect(replayViewSchema.safeParse(noStacks).success).toBe(false);
   });
 
+  it('принимает скриншотную руку: сессия вместо турнира, номер может отсутствовать', () => {
+    const screenshot = structuredClone(docReplay) as { hand: Record<string, unknown> };
+    screenshot.hand['provenance'] = 'screenshot';
+    screenshot.hand['tournament_id'] = null;
+    screenshot.hand['session_id'] = 5;
+    screenshot.hand['hand_index'] = null;
+
+    const parsed = replayViewSchema.parse(screenshot);
+    expect(parsed.hand.session_id).toBe(5);
+    expect(parsed.hand.tournament_id).toBeNull();
+    expect(parsed.hand.hand_index).toBeNull();
+  });
+
+  it('сохраняет hand_index, когда он проставлен', () => {
+    expect(replayViewSchema.parse(docReplay).hand.hand_index).toBe(3);
+  });
+
   it('падает, когда sb/bb в руке пришли строками', () => {
     const broken = structuredClone(docReplay) as { hand: Record<string, unknown> };
     broken.hand['sb'] = '500';
@@ -219,6 +236,38 @@ describe('§4.1 список рук и §5 турниры', () => {
 
   it('допускает пустой турнир', () => {
     expect(handListSchema.parse({ total: 0, items: [] }).items).toEqual([]);
+  });
+
+  it('допускает строку списка без hand_index и с сессией вместо турнира', () => {
+    const parsed = handListSchema.parse({
+      total: 1,
+      items: [
+        {
+          hand_id: 1,
+          hand_no: 'PD-1',
+          hand_index: null,
+          tournament_id: null,
+          session_id: 5,
+          provenance: 'screenshot',
+          level: null,
+          sb: null,
+          bb: null,
+          ante: null,
+          hero_position: null,
+          hero_cards: [],
+          street_reached: 'river',
+          pot_bb: '0',
+          hero_delta_bb: null,
+          validation: 'pass',
+          analyzed: false,
+          hero_decisions: 0,
+          hidden_opponent_cards: true,
+        },
+      ],
+    });
+
+    expect(parsed.items[0]?.hand_index).toBeNull();
+    expect(parsed.items[0]?.session_id).toBe(5);
   });
 
   it('принимает список турниров', () => {

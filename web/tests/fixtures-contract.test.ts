@@ -19,6 +19,14 @@ const modules = import.meta.glob('../fixtures/*.json', {
 
 const entries = Object.entries(modules);
 
+const replayFixtures = entries
+  .map(([, data]) => data)
+  .filter(
+    (data): data is Record<string, unknown> =>
+      isRecord(data) && 'hand' in data && 'frames' in data,
+  )
+  .map((data) => replayViewSchema.parse(data));
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -69,15 +77,41 @@ describe('web/fixtures', () => {
   });
 
   it('адаптер отдаёт каждую руку генератора по её hand_id', async () => {
-    const replays = entries
-      .map(([, data]) => data)
-      .filter((data): data is Record<string, unknown> => isRecord(data) && 'hand' in data && 'frames' in data)
-      .map((data) => replayViewSchema.parse(data));
-
     const api = createFixtureReplayApi({ source: 'web-fixtures' });
-    for (const replay of replays) {
+    for (const replay of replayFixtures) {
       const hand = await api.getHand(replay.hand.hand_id);
       expect(hand.hand.hand_no).toBe(replay.hand.hand_no);
+    }
+  });
+
+  it('скриншотные руки листаются по session_id, а не по турниру', async () => {
+    const api = createFixtureReplayApi({ source: 'web-fixtures' });
+    const sessionIds = [
+      ...new Set(
+        replayFixtures
+          .map((replay) => replay.hand.session_id)
+          .filter((id): id is number => id !== null),
+      ),
+    ];
+
+    // В наборе есть рука без турнира — иначе ветка не проверена.
+    expect(
+      replayFixtures.some(
+        (replay) => replay.hand.tournament_id === null && replay.hand.session_id !== null,
+      ),
+    ).toBe(true);
+
+    for (const sessionId of sessionIds) {
+      const expected = replayFixtures
+        .filter((replay) => replay.hand.session_id === sessionId)
+        .map((replay) => replay.hand.hand_id)
+        .sort((left, right) => left - right);
+
+      const list = await api.listHands({ sessionId });
+      expect(list.items.map((item) => item.hand_id).sort((left, right) => left - right)).toEqual(
+        expected,
+      );
+      expect(list.total).toBe(expected.length);
     }
   });
 });

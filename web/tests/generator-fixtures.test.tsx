@@ -103,6 +103,49 @@ describe.skipIf(generatorViews.length === 0)('фикстуры генерато�
     }
   });
 
+  it('скриншотная рука получает контекст списка из session_id', async () => {
+    const view = generatorViews.find(
+      (candidate) =>
+        candidate.hand.tournament_id === null && candidate.hand.session_id !== null,
+    );
+    if (view === undefined) return;
+
+    // Тест имеет смысл только на руке без турнира и с соседом по сессии.
+    expect(view.hand.tournament_id).toBeNull();
+    expect(view.hand.session_id).not.toBeNull();
+
+    const sessionHands = generatorViews.filter(
+      (candidate) => candidate.hand.session_id === view.hand.session_id,
+    );
+    expect(sessionHands.length).toBeGreaterThan(1);
+    const number = view.hand.hand_index === null ? null : view.hand.hand_index + 1;
+
+    render(
+      <MemoryRouter initialEntries={[`/hands/${view.hand.hand_id}`]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    );
+
+    await screen.findByText(view.hand.hand_no);
+    const bar = screen.getByRole('region', { name: 'управление реплеером' });
+    await waitFor(() => {
+      expect(bar).toHaveTextContent(
+        number === null ? 'номер руки неизвестен' : `рука ${number} из ${sessionHands.length}`,
+      );
+    });
+
+    // Сосед берётся из сессии, а не из турнира: турнира у руки нет.
+    const neighbour = sessionHands.find(
+      (candidate) => candidate.hand.hand_id !== view.hand.hand_id,
+    );
+    if (neighbour !== undefined) {
+      expect(screen.getByRole('link', { name: /следующая рука|предыдущая рука/ })).toHaveAttribute(
+        'href',
+        `/hands/${neighbour.hand.hand_id}`,
+      );
+    }
+  });
+
   it('счётчик кадров совпадает с числом кадров в ответе', async () => {
     const view = generatorViews[0];
     if (view === undefined) return;

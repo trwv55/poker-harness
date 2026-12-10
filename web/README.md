@@ -55,6 +55,11 @@ pnpm build       # tsc --noEmit && vite build
 - иначе — живой API: `/api/hands`, `/api/hands/{id}`, `/api/tournaments` через
   Vite-прокси (§5), `VITE_API_BASE_URL` переопределяет базу.
 
+Контекст списка на экране реплеера: у руки из HH — `tournament_id`, у
+скриншотной руки `tournament_id = null`, и «рука k из M» с соседями даёт
+`session_id` (`GET /api/hands?session_id=`). Если номера нет (`hand_index: null`,
+старые руки), счётчик говорит «рука без номера», а не выдумывает «руку 1».
+
 Форма файла фикстуры распознаётся по содержимому, а не по имени: реплеер —
 объект с `hand` и `frames`, список рук — с `items[].hand_id`, список турниров — с
 `items[].hands_total`, кейс ошибки — с `hand_id` и `error`. `manifest.json`

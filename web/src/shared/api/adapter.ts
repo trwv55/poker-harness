@@ -1,4 +1,4 @@
-import type { HandList, ReplayView, TournamentList } from './contract';
+import type { HandList, HandListItem, ReplayView, TournamentList } from './contract';
 import { handListSchema, replayViewSchema, tournamentListSchema } from './contract';
 import { ReplayApiError } from './errors';
 import { loadFixtures, type FixtureSource } from './fixtures';
@@ -59,6 +59,24 @@ export function createFixtureReplayApi(options: FixtureAdapterOptions = {}): Rep
 
     listHands: (query = {}) => {
       const { lists, tournaments } = loadFixtures(source);
+
+      /**
+       * Скриншотная рука не привязана к турниру: контекст списка несёт сессия
+       * (§5 — `GET /api/hands?session_id=`). В фикстурах сессионные руки лежат в
+       * общем `hand_list.json`, поэтому собираем их оттуда и дедуплицируем по
+       * `hand_id`.
+       */
+      if (query.tournamentId == null && query.sessionId != null) {
+        const sessionItems = new Map<number, HandListItem>();
+        for (const list of lists.values()) {
+          for (const item of list.items) {
+            if (item.session_id === query.sessionId) sessionItems.set(item.hand_id, item);
+          }
+        }
+        const items = [...sessionItems.values()];
+        return Promise.resolve({ total: items.length, items: slice(items, query) });
+      }
+
       const knownIds = new Set<number>(lists.keys());
       for (const item of tournaments.items) knownIds.add(item.id);
 

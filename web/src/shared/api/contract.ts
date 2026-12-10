@@ -91,8 +91,11 @@ const cardSchema = z.string().min(2);
 export const handListItemSchema = z.object({
   hand_id: z.number().int(),
   hand_no: z.string(),
-  /** С нуля, как в базе; номер на экране — `hand_index + 1` (§2). */
-  hand_index: z.number().int(),
+  /**
+   * С нуля, как в базе; номер на экране — `hand_index + 1` (§2).
+   * `null` — номер не проставлен (старые руки): экран не выдумывает «руку 1».
+   */
+  hand_index: z.number().int().nullish().transform((value) => value ?? null),
   tournament_id: nullableInt(),
   session_id: nullableInt(),
   provenance: provenanceSchema,
@@ -145,9 +148,16 @@ export const tournamentListSchema = z.object({
 export const replayHandSchema = z.object({
   hand_id: z.number().int(),
   hand_no: z.string(),
-  hand_index: z.number().int(),
+  /** `int | None` в контракте: у старых рук номер не проставлен. */
+  hand_index: z.number().int().nullish().transform((value) => value ?? null),
   provenance: provenanceSchema,
   tournament_id: nullableInt(),
+  /**
+   * Скриншотная рука привязана к сессии, а не к турниру: `tournament_id` у неё
+   * `null`, и контекст списка («рука k из M», соседи) даёт `session_id` —
+   * `GET /api/hands?session_id=` (§5, `HandView` в `contracts/replay.py`).
+   */
+  session_id: nullableInt(),
   level: nullableInt(),
   sb: nullableInt(),
   bb: nullableInt(),

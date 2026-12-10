@@ -143,6 +143,23 @@ describe('реплеер: состояния экрана', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('без номера руки счётчик не выдумывает «руку 1»', async () => {
+    const base = viewOf(1041);
+    vi.spyOn(replayApi, 'getHand').mockResolvedValue({
+      ...base,
+      hand: { ...base.hand, hand_index: null },
+    });
+    vi.spyOn(replayApi, 'listHands').mockResolvedValue({ total: 0, items: [] });
+
+    renderAt('/hands/1041');
+
+    await screen.findByText('RC-123456789');
+    const bar = screen.getByRole('region', { name: 'управление реплеером' });
+    await waitFor(() => {
+      expect(bar).toHaveTextContent('номер руки неизвестен');
+    });
+  });
+
   it('нет кадров: честный текст вместо пустого стола', async () => {
     vi.spyOn(replayApi, 'getHand').mockResolvedValue({ ...viewOf(1041), frames: [] });
 
@@ -247,6 +264,19 @@ describe('список рук', () => {
 
     const link = screen.getByRole('link', { name: /рука 4 из 232/ });
     expect(link).toHaveAttribute('href', '/hands/1041');
+  });
+
+  it('строка списка без hand_index говорит «рука без номера»', async () => {
+    const firstItem = list.items[0];
+    if (firstItem === undefined) throw new Error('в dev-фикстуре нет строк списка');
+    vi.spyOn(replayApi, 'listHands').mockResolvedValue({
+      total: 1,
+      items: [{ ...firstItem, hand_index: null }],
+    });
+
+    renderAt('/hands');
+
+    expect(await screen.findByText('рука без номера')).toBeInTheDocument();
   });
 
   it('пустой турнир: «рук пока нет» и откуда они берутся', async () => {

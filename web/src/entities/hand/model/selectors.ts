@@ -27,9 +27,12 @@ export function streetLabel(street: Street): string {
  * Номер руки для экрана: `hand_index + 1` — единственная производная величина,
  * которую спека разрешает фронтенду (§2: «На экране номер руки — hand_index + 1»).
  * Это счётчик, а не деньги.
+ *
+ * `hand_index` в контракте — `int | None`: у старых рук номера нет, и тогда
+ * счётчик говорит это словами, а не показывает «руку 1».
  */
-export function displayHandNumber(item: { hand_index: number }): number {
-  return item.hand_index + 1;
+export function displayHandNumber(item: { hand_index: number | null }): number | null {
+  return item.hand_index === null ? null : item.hand_index + 1;
 }
 
 export function heroSeat(view: ReplayView): ReplaySeat | null {

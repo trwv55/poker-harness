@@ -178,12 +178,20 @@ function HandListBlock({ list }: { list: HandList }) {
       ) : null}
 
       <ol className={styles.handList}>
-        {list.items.map((item) => (
+        {list.items.map((item) => {
+          const number = displayHandNumber(item);
+          return (
           <li key={item.hand_id} className={styles.handRow}>
             <Link className={styles.handLink} to={`/hands/${item.hand_id}`}>
               <span className={styles.handNumber}>
-                рука <span className={styles.numeric}>{displayHandNumber(item)}</span> из{' '}
-                <span className={styles.numeric}>{list.total}</span>
+                {number === null ? (
+                  'рука без номера'
+                ) : (
+                  <>
+                    рука <span className={styles.numeric}>{number}</span> из{' '}
+                    <span className={styles.numeric}>{list.total}</span>
+                  </>
+                )}
               </span>
 
               <span className={styles.handCards} role="group" aria-label="карты героя">
@@ -235,7 +243,8 @@ function HandListBlock({ list }: { list: HandList }) {
               </span>
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ol>
     </section>
   );

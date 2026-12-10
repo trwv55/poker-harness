@@ -137,13 +137,24 @@ interface ReplayScreenProps {
 function ReplayScreen({ view, initialStep, onStepChange }: ReplayScreenProps) {
   const playback = useReplayPlayback(view, initialStep);
   const tournamentId = view.hand.tournament_id;
+  const sessionId = view.hand.session_id;
 
+  /**
+   * Контекст списка: турнир у руки из HH, сессия — у скриншота (§5,
+   * `HandView`). Нет ни того, ни другого — руки нет в списке, и счётчик
+   * говорит только известный номер.
+   */
   const { state: listState } = useAsyncResource<HandList | null>(
-    () =>
-      tournamentId === null
-        ? Promise.resolve(null)
-        : replayApi.listHands({ tournamentId, limit: LIST_LIMIT }),
-    `list:${tournamentId ?? 'none'}`,
+    () => {
+      if (tournamentId !== null) {
+        return replayApi.listHands({ tournamentId, limit: LIST_LIMIT });
+      }
+      if (sessionId !== null) {
+        return replayApi.listHands({ sessionId, limit: LIST_LIMIT });
+      }
+      return Promise.resolve(null);
+    },
+    `list:${tournamentId ?? '-'}:${sessionId ?? '-'}`,
   );
 
   const list = listState.status === 'success' ? listState.data : null;
