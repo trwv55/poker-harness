@@ -39,11 +39,12 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 11.28.5
+      # Кэш pnpm не включаем: store лежит в `web/.pnpm-store` (настройка
+      # `web/pnpm-workspace.yaml`), а setup-node ищет стор по умолчанию и падает
+      # на пост-шаге сохранения кэша. Кэш — оптимизация, не гейт.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
-          cache-dependency-path: web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
