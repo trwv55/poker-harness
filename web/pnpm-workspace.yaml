@@ -1,0 +1,7 @@
+# pnpm 11: настройки проекта живут здесь.
+# esbuild — нативный бинарник Vite: его install-скрипт разрешён явно.
+allowBuilds:
+  esbuild: true
+
+# Store держим внутри web/, чтобы корень репозитория не засорялся.
+storeDir: .pnpm-store

@@ -25,3 +25,27 @@ jobs:
       # поэтому оба скана турнира здесь всё равно пропускаются — но остальные
       # ранее помеченные `slow` тесты (эквити, равновесие) обязаны выполняться.
       - run: uv run pytest -q -ra -m ""
+
+  # Интерфейс реплеера: отдельная джоба, потому что зелёный Python-гейт ничего
+  # не говорит про `web/`. Версия pnpm — из `web/package.json` (`packageManager`):
+  # корневого package.json нет, и action не может прочитать её сам.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build

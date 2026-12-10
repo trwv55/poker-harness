@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/replay_fixtures.py",
+  "note": "Руки синтетические: реальные hand history в репозиторий не попадают.",
+  "hand_list": "hand_list.json",
+  "api": {
+    "hand_list": "GET /api/hands?tournament_id=17",
+    "replay": "GET /api/hands/{hand_id}"
+  },
+  "cases": [
+    {
+      "case": "hand_history",
+      "title": "Обычная рука из hand history",
+      "description": "Разбор есть: панели решений на кадрах героя, вскрытие показано, карты оппонента известны.",
+      "file": "hand_history.json",
+      "hand_id": 1041,
+      "hand_index": 0,
+      "tournament_id": 17,
+      "session_id": null,
+      "validation": "pass",
+      "shows": [
+        "replay",
+        "decision_panel",
+        "showdown"
+      ]
+    },
+    {
+      "case": "no_analysis",
+      "title": "Рука без разбора",
+      "description": "Реплеер работает, панелей нет: `analysis.available = false`, кадры не открывают панель.",
+      "file": "no_analysis.json",
+      "hand_id": 1042,
+      "hand_index": 1,
+      "tournament_id": 17,
+      "session_id": null,
+      "validation": "pass",
+      "shows": [
+        "replay",
+        "no_analysis",
+        "uncalled_return"
+      ]
+    },
+    {
+      "case": "escalate",
+      "title": "Проверено не полностью (escalate)",
+      "description": "Скриншот: выплата не сошлась с расчётом, а вскрытие решено на доукомплектованных картах — плашка статуса со списком проверок.",
+      "file": "escalate.json",
+      "hand_id": 1043,
+      "hand_index": 0,
+      "tournament_id": null,
+      "session_id": 5,
+      "validation": "escalate",
+      "shows": [
+        "replay",
+        "escalate",
+        "hidden_opponent_cards"
+      ]
+    },
+    {
+      "case": "reject",
+      "title": "Не прошла проверку (reject)",
+      "description": "Банк сводки не сошёлся с расчётом: реплеер остаётся доступным, плашка называет причину, панели разбора нет.",
+      "file": "reject.json",
+      "hand_id": 1044,
+      "hand_index": 2,
+      "tournament_id": 17,
+      "session_id": null,
+      "validation": "reject",
+      "shows": [
+        "replay",
+        "reject"
+      ]
+    },
+    {
+      "case": "all_in",
+      "title": "Олл-ин до вскрытия",
+      "description": "Шов и колл на префлопе, борд доезжает без ходов: карты ранаута видны на последнем кадре, тёрн и ривер своих кадров не имеют.",
+      "file": "all_in.json",
+      "hand_id": 1045,
+      "hand_index": 3,
+      "tournament_id": 17,
+      "session_id": null,
+      "validation": "pass",
+      "shows": [
+        "replay",
+        "all_in",
+        "runout_board"
+      ]
+    },
+    {
+      "case": "hidden_cards",
+      "title": "Скрытые карты оппонентов (скриншот)",
+      "description": "Источник не показывает карт оппонента: у мест `cards_hidden`, вскрытие решено на доукомплектованных картах — строка в `not_checked`.",
+      "file": "hidden_cards.json",
+      "hand_id": 1046,
+      "hand_index": 1,
+      "tournament_id": null,
+      "session_id": 5,
+      "validation": "pass",
+      "shows": [
+        "replay",
+        "hidden_opponent_cards",
+        "not_checked"
+      ]
+    },
+    {
+      "case": "walk_uncalled",
+      "title": "Все спасовали: возврат непоколленной ставки",
+      "description": "Банк последнего кадра меньше предыдущего: непоколленная ставка возвращена. Кейс сверх §9 — этого движения денег не видно больше нигде.",
+      "file": "walk_uncalled.json",
+      "hand_id": 1047,
+      "hand_index": 4,
+      "tournament_id": 17,
+      "session_id": null,
+      "validation": "pass",
+      "shows": [
+        "replay",
+        "uncalled_return"
+      ]
+    }
+  ]
+}

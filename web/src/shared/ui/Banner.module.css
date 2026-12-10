@@ -1,0 +1,46 @@
+.banner {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid;
+  border-left-width: 6px;
+  border-radius: var(--radius-md);
+}
+
+.title {
+  font-size: var(--font-size-md);
+}
+
+.text {
+  color: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.items {
+  display: grid;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+}
+
+.item::before {
+  content: '— ';
+  color: inherit;
+}
+
+.info {
+  background: var(--color-info-bg);
+  border-color: var(--color-info-border);
+  color: var(--color-info-text);
+}
+
+.warning {
+  background: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning-text);
+}
+
+.danger {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+}

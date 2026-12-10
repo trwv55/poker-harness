@@ -1,0 +1,14 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+coverage/
+.tsbuildinfo
+*.tsbuildinfo
+vite.config.ts.timestamp-*
+
+# локальный store pnpm (не тащим его в корень репозитория)
+.pnpm-store/

@@ -1,0 +1,30 @@
+.message {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 640px;
+  padding: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.danger {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+}
+
+.title {
+  font-size: var(--font-size-lg);
+}
+
+.text {
+  font-size: var(--font-size-sm);
+}
+
+.action {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}

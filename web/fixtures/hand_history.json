@@ -1,0 +1,1087 @@
+{
+  "hand": {
+    "hand_id": 1041,
+    "hand_no": "RC-1001",
+    "hand_index": 0,
+    "provenance": "hand_history",
+    "tournament_id": 17,
+    "session_id": null,
+    "level": 12,
+    "sb": 500,
+    "bb": 1000,
+    "ante": 100,
+    "ante_type": "per_player",
+    "timestamp": "2026-12-01T19:42:11Z",
+    "hero_label": "Hero"
+  },
+  "status": {
+    "validation": "pass",
+    "reasons": [],
+    "not_checked": [],
+    "illegal_actions": [],
+    "forfeits": [],
+    "completeness": "hand",
+    "vision": null
+  },
+  "seats": [
+    {
+      "seat": 1,
+      "label": "HJ",
+      "position": "HJ",
+      "identity": "anon",
+      "is_hero": false,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [],
+      "cards_hidden": false,
+      "result_bb": "−0.1"
+    },
+    {
+      "seat": 2,
+      "label": "CO",
+      "position": "CO",
+      "identity": "anon",
+      "is_hero": false,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [],
+      "cards_hidden": false,
+      "result_bb": "−0.1"
+    },
+    {
+      "seat": 3,
+      "label": "BTN",
+      "position": "BTN",
+      "identity": "anon",
+      "is_hero": false,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [],
+      "cards_hidden": false,
+      "result_bb": "−0.1"
+    },
+    {
+      "seat": 4,
+      "label": "SB",
+      "position": "SB",
+      "identity": "anon",
+      "is_hero": false,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [],
+      "cards_hidden": false,
+      "result_bb": "−0.6"
+    },
+    {
+      "seat": 5,
+      "label": "BB",
+      "position": "BB",
+      "identity": "anon",
+      "is_hero": false,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [
+        "As",
+        "Ah"
+      ],
+      "cards_hidden": false,
+      "result_bb": "−7.1"
+    },
+    {
+      "seat": 6,
+      "label": "Hero",
+      "position": "UTG",
+      "identity": "hero",
+      "is_hero": true,
+      "stack_start_bb": "100",
+      "stack_start_chips": 100000,
+      "cards": [
+        "Kc",
+        "Qc"
+      ],
+      "cards_hidden": false,
+      "result_bb": "+8.0"
+    }
+  ],
+  "frames": [
+    {
+      "step": 0,
+      "street": "preflop",
+      "board": [],
+      "action": null,
+      "pot_chips": 2100,
+      "pot_bb": "2.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 99900,
+          "bb": "99.9"
+        }
+      ],
+      "to_act": "UTG",
+      "hero_dp_index": null
+    },
+    {
+      "step": 1,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "Hero",
+        "position": "UTG",
+        "kind": "raise",
+        "amount_bb": "3",
+        "amount_chips": 3000,
+        "is_all_in": false,
+        "is_hero": true,
+        "text": "опен 3"
+      },
+      "pot_chips": 5100,
+      "pot_bb": "5.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "HJ",
+      "hero_dp_index": 0
+    },
+    {
+      "step": 2,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "HJ",
+        "position": "HJ",
+        "kind": "fold",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "фолд"
+      },
+      "pot_chips": 5100,
+      "pot_bb": "5.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "CO",
+      "hero_dp_index": null
+    },
+    {
+      "step": 3,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "CO",
+        "position": "CO",
+        "kind": "fold",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "фолд"
+      },
+      "pot_chips": 5100,
+      "pot_bb": "5.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "BTN",
+      "hero_dp_index": null
+    },
+    {
+      "step": 4,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "BTN",
+        "position": "BTN",
+        "kind": "fold",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "фолд"
+      },
+      "pot_chips": 5100,
+      "pot_bb": "5.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "SB",
+      "hero_dp_index": null
+    },
+    {
+      "step": 5,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "SB",
+        "position": "SB",
+        "kind": "fold",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "фолд"
+      },
+      "pot_chips": 5100,
+      "pot_bb": "5.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 1000,
+          "bb": "1"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 98900,
+          "bb": "98.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "BB",
+      "hero_dp_index": null
+    },
+    {
+      "step": 6,
+      "street": "preflop",
+      "board": [],
+      "action": {
+        "label": "BB",
+        "position": "BB",
+        "kind": "call",
+        "amount_bb": "3",
+        "amount_chips": 3000,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "колл 3"
+      },
+      "pot_chips": 7100,
+      "pot_bb": "7.1",
+      "bets": [
+        {
+          "label": "SB",
+          "chips": 500,
+          "bb": "0.5"
+        },
+        {
+          "label": "BB",
+          "chips": 3000,
+          "bb": "3"
+        },
+        {
+          "label": "Hero",
+          "chips": 3000,
+          "bb": "3"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 96900,
+          "bb": "96.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "BB",
+      "hero_dp_index": null
+    },
+    {
+      "step": 7,
+      "street": "flop",
+      "board": [
+        "Kd",
+        "Td",
+        "3s"
+      ],
+      "action": {
+        "label": "BB",
+        "position": "BB",
+        "kind": "check",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "чек"
+      },
+      "pot_chips": 7100,
+      "pot_bb": "7.1",
+      "bets": [],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 96900,
+          "bb": "96.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 96900,
+          "bb": "96.9"
+        }
+      ],
+      "to_act": "UTG",
+      "hero_dp_index": null
+    },
+    {
+      "step": 8,
+      "street": "flop",
+      "board": [
+        "Kd",
+        "Td",
+        "3s"
+      ],
+      "action": {
+        "label": "Hero",
+        "position": "UTG",
+        "kind": "bet",
+        "amount_bb": "4",
+        "amount_chips": 4000,
+        "is_all_in": false,
+        "is_hero": true,
+        "text": "бет 4"
+      },
+      "pot_chips": 11100,
+      "pot_bb": "11.1",
+      "bets": [
+        {
+          "label": "Hero",
+          "chips": 4000,
+          "bb": "4"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 96900,
+          "bb": "96.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 92900,
+          "bb": "92.9"
+        }
+      ],
+      "to_act": "BB",
+      "hero_dp_index": 1
+    },
+    {
+      "step": 9,
+      "street": "flop",
+      "board": [
+        "Kd",
+        "Td",
+        "3s"
+      ],
+      "action": {
+        "label": "BB",
+        "position": "BB",
+        "kind": "call",
+        "amount_bb": "4",
+        "amount_chips": 4000,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "колл 4"
+      },
+      "pot_chips": 15100,
+      "pot_bb": "15.1",
+      "bets": [
+        {
+          "label": "BB",
+          "chips": 4000,
+          "bb": "4"
+        },
+        {
+          "label": "Hero",
+          "chips": 4000,
+          "bb": "4"
+        }
+      ],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 92900,
+          "bb": "92.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 92900,
+          "bb": "92.9"
+        }
+      ],
+      "to_act": "BB",
+      "hero_dp_index": null
+    },
+    {
+      "step": 10,
+      "street": "turn",
+      "board": [
+        "Kd",
+        "Td",
+        "3s",
+        "Qd"
+      ],
+      "action": {
+        "label": "BB",
+        "position": "BB",
+        "kind": "check",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "чек"
+      },
+      "pot_chips": 15100,
+      "pot_bb": "15.1",
+      "bets": [],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 92900,
+          "bb": "92.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 92900,
+          "bb": "92.9"
+        }
+      ],
+      "to_act": "UTG",
+      "hero_dp_index": null
+    },
+    {
+      "step": 11,
+      "street": "turn",
+      "board": [
+        "Kd",
+        "Td",
+        "3s",
+        "Qd"
+      ],
+      "action": {
+        "label": "Hero",
+        "position": "UTG",
+        "kind": "check",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": true,
+        "text": "чек"
+      },
+      "pot_chips": 15100,
+      "pot_bb": "15.1",
+      "bets": [],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 92900,
+          "bb": "92.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 92900,
+          "bb": "92.9"
+        }
+      ],
+      "to_act": "BB",
+      "hero_dp_index": 2
+    },
+    {
+      "step": 12,
+      "street": "river",
+      "board": [
+        "Kd",
+        "Td",
+        "3s",
+        "Qd",
+        "2d"
+      ],
+      "action": {
+        "label": "BB",
+        "position": "BB",
+        "kind": "check",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": false,
+        "text": "чек"
+      },
+      "pot_chips": 15100,
+      "pot_bb": "15.1",
+      "bets": [],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 92900,
+          "bb": "92.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 92900,
+          "bb": "92.9"
+        }
+      ],
+      "to_act": "UTG",
+      "hero_dp_index": null
+    },
+    {
+      "step": 13,
+      "street": "river",
+      "board": [
+        "Kd",
+        "Td",
+        "3s",
+        "Qd",
+        "2d"
+      ],
+      "action": {
+        "label": "Hero",
+        "position": "UTG",
+        "kind": "check",
+        "amount_bb": null,
+        "amount_chips": null,
+        "is_all_in": false,
+        "is_hero": true,
+        "text": "чек"
+      },
+      "pot_chips": 15100,
+      "pot_bb": "15.1",
+      "bets": [],
+      "stacks": [
+        {
+          "label": "HJ",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "CO",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "BTN",
+          "chips": 99900,
+          "bb": "99.9"
+        },
+        {
+          "label": "SB",
+          "chips": 99400,
+          "bb": "99.4"
+        },
+        {
+          "label": "BB",
+          "chips": 92900,
+          "bb": "92.9"
+        },
+        {
+          "label": "Hero",
+          "chips": 108000,
+          "bb": "108"
+        }
+      ],
+      "to_act": null,
+      "hero_dp_index": 3
+    }
+  ],
+  "points": [
+    {
+      "dp_index": 0,
+      "street": "preflop",
+      "spot": "open_chart",
+      "zone": "strict",
+      "action_taken": "raise",
+      "best_action": "raise",
+      "ev_diff_bb": "0.0",
+      "interval": null,
+      "assumption": null,
+      "tools": [
+        "open_chart"
+      ],
+      "mismatch": false,
+      "conditions": {
+        "position": "UTG",
+        "to_call_bb": "1",
+        "pot_before_bb": "2.1",
+        "eff_stack_bb": "99.9",
+        "spr": null
+      }
+    },
+    {
+      "dp_index": 1,
+      "street": "flop",
+      "spot": "postflop",
+      "zone": "strict",
+      "action_taken": "bet",
+      "best_action": "",
+      "ev_diff_bb": "0.0",
+      "interval": null,
+      "assumption": null,
+      "tools": [],
+      "mismatch": null,
+      "conditions": {
+        "position": "UTG",
+        "to_call_bb": "0",
+        "pot_before_bb": "7.1",
+        "eff_stack_bb": "96.9",
+        "spr": "13.6"
+      }
+    },
+    {
+      "dp_index": 2,
+      "street": "turn",
+      "spot": "postflop",
+      "zone": "strict",
+      "action_taken": "check",
+      "best_action": "",
+      "ev_diff_bb": "0.0",
+      "interval": null,
+      "assumption": null,
+      "tools": [],
+      "mismatch": null,
+      "conditions": {
+        "position": "UTG",
+        "to_call_bb": "0",
+        "pot_before_bb": "15.1",
+        "eff_stack_bb": "92.9",
+        "spr": "6.2"
+      }
+    },
+    {
+      "dp_index": 3,
+      "street": "river",
+      "spot": "postflop",
+      "zone": "strict",
+      "action_taken": "check",
+      "best_action": "",
+      "ev_diff_bb": "0.0",
+      "interval": null,
+      "assumption": null,
+      "tools": [],
+      "mismatch": null,
+      "conditions": {
+        "position": "UTG",
+        "to_call_bb": "0",
+        "pot_before_bb": "15.1",
+        "eff_stack_bb": "92.9",
+        "spr": "6.2"
+      }
+    }
+  ],
+  "totals": {
+    "final_pot_bb": "15.1",
+    "hero_delta_bb": "+8.0",
+    "side_pots": [],
+    "stacks_end_bb": {
+      "SB": "99.4",
+      "BB": "92.9",
+      "Hero": "108",
+      "HJ": "99.9",
+      "CO": "99.9",
+      "BTN": "99.9"
+    }
+  },
+  "analysis": {
+    "available": true,
+    "zone": "strict",
+    "total_ev_loss_bb": "0.0"
+  }
+}

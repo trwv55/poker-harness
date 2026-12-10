@@ -1,0 +1,40 @@
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+.value {
+  text-align: right;
+}
+
+.unit {
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.sm {
+  font-size: var(--font-size-sm);
+}
+
+.md {
+  font-size: var(--font-size-md);
+}
+
+.lg {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+}
+
+.surface {
+  color: var(--color-text);
+}
+
+.felt {
+  color: var(--color-text-on-felt);
+}

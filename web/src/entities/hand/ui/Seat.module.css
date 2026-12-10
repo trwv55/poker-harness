@@ -1,0 +1,89 @@
+.seat {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto;
+  gap: 4px;
+  justify-items: center;
+  width: 132px;
+  padding: var(--space-1);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-seat);
+  text-align: center;
+}
+
+.compact {
+  width: 116px;
+}
+
+.hero {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.acting {
+  box-shadow:
+    0 0 0 3px var(--color-focus),
+    var(--shadow-seat);
+}
+
+.head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.position {
+  font-family: var(--font-numeric);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.heroTag {
+  padding: 0 6px;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  color: var(--color-accent-text);
+  background: var(--color-accent);
+  border-radius: var(--radius-pill);
+}
+
+.stack {
+  color: var(--color-text);
+}
+
+.noStack,
+.noCards {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.cards {
+  display: flex;
+  gap: 4px;
+  min-height: 36px;
+  align-items: center;
+}
+
+.bet {
+  padding: 2px 8px;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+
+/* Нижняя граница спеки — 1280×800: карточки мест ужимаются, композиция цела. */
+@media (max-width: 1360px) {
+  .seat {
+    width: 120px;
+  }
+
+  .compact {
+    width: 104px;
+  }
+}

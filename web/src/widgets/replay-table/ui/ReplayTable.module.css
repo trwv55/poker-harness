@@ -1,0 +1,106 @@
+.table {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.street {
+  font-size: var(--font-size-lg);
+  text-transform: capitalize;
+}
+
+.handLine {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.handNo {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.numeric {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  max-width: var(--table-max-width);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+}
+
+.felt {
+  position: absolute;
+  inset: 13% 13%;
+  display: grid;
+  place-content: center;
+  gap: var(--space-2);
+  justify-items: center;
+  background: radial-gradient(circle at 50% 40%, var(--color-felt), var(--color-felt-edge));
+  border: 6px solid var(--color-felt-edge);
+  border-radius: 50%;
+  box-shadow: inset 0 0 40px rgb(0 0 0 / 22%);
+}
+
+.board {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 46px;
+}
+
+.boardEmpty {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-on-felt);
+  opacity: 0.85;
+}
+
+.pot {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+}
+
+.potLabel {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-on-felt);
+  opacity: 0.9;
+}
+
+.seats {
+  position: absolute;
+  inset: 0;
+}
+
+.seatSlot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.actingTag {
+  margin-top: 2px;
+}
+
+.note {
+  text-align: center;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,173 @@
+{
+  "total": 7,
+  "items": [
+    {
+      "hand_id": 1041,
+      "hand_no": "RC-1001",
+      "hand_index": 0,
+      "tournament_id": 17,
+      "session_id": null,
+      "provenance": "hand_history",
+      "level": 12,
+      "sb": 500,
+      "bb": 1000,
+      "ante": 100,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "Kc",
+        "Qc"
+      ],
+      "street_reached": "river",
+      "pot_bb": "15.1",
+      "hero_delta_bb": "+8.0",
+      "validation": "pass",
+      "analyzed": true,
+      "hero_decisions": 4,
+      "hidden_opponent_cards": false
+    },
+    {
+      "hand_id": 1042,
+      "hand_no": "RC-1002",
+      "hand_index": 1,
+      "tournament_id": 17,
+      "session_id": null,
+      "provenance": "hand_history",
+      "level": 12,
+      "sb": 500,
+      "bb": 1000,
+      "ante": 0,
+      "hero_position": "SB",
+      "hero_cards": [
+        "Kc",
+        "Qc"
+      ],
+      "street_reached": "flop",
+      "pot_bb": "21",
+      "hero_delta_bb": "−9.0",
+      "validation": "pass",
+      "analyzed": false,
+      "hero_decisions": 4,
+      "hidden_opponent_cards": false
+    },
+    {
+      "hand_id": 1043,
+      "hand_no": "RC-1003",
+      "hand_index": 0,
+      "tournament_id": null,
+      "session_id": 5,
+      "provenance": "screenshot",
+      "level": 1,
+      "sb": 50,
+      "bb": 100,
+      "ante": 0,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "Ah",
+        "Kh"
+      ],
+      "street_reached": "river",
+      "pot_bb": "101.5",
+      "hero_delta_bb": "+51.5",
+      "validation": "escalate",
+      "analyzed": false,
+      "hero_decisions": 1,
+      "hidden_opponent_cards": true
+    },
+    {
+      "hand_id": 1044,
+      "hand_no": "RC-1004",
+      "hand_index": 2,
+      "tournament_id": 17,
+      "session_id": null,
+      "provenance": "hand_history",
+      "level": 12,
+      "sb": 500,
+      "bb": 1000,
+      "ante": 100,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "Kc",
+        "Qc"
+      ],
+      "street_reached": "river",
+      "pot_bb": "15.1",
+      "hero_delta_bb": "+8.0",
+      "validation": "reject",
+      "analyzed": false,
+      "hero_decisions": 4,
+      "hidden_opponent_cards": false
+    },
+    {
+      "hand_id": 1045,
+      "hand_no": "RC-1005",
+      "hand_index": 3,
+      "tournament_id": 17,
+      "session_id": null,
+      "provenance": "hand_history",
+      "level": 1,
+      "sb": 50,
+      "bb": 100,
+      "ante": 0,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "Ah",
+        "Kh"
+      ],
+      "street_reached": "river",
+      "pot_bb": "101.5",
+      "hero_delta_bb": "−50.0",
+      "validation": "pass",
+      "analyzed": true,
+      "hero_decisions": 1,
+      "hidden_opponent_cards": false
+    },
+    {
+      "hand_id": 1046,
+      "hand_no": "RC-1006",
+      "hand_index": 1,
+      "tournament_id": null,
+      "session_id": 5,
+      "provenance": "screenshot",
+      "level": 1,
+      "sb": 50,
+      "bb": 100,
+      "ante": 0,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "Ah",
+        "Kh"
+      ],
+      "street_reached": "river",
+      "pot_bb": "101.5",
+      "hero_delta_bb": "+51.5",
+      "validation": "pass",
+      "analyzed": true,
+      "hero_decisions": 1,
+      "hidden_opponent_cards": true
+    },
+    {
+      "hand_id": 1047,
+      "hand_no": "RC-1007",
+      "hand_index": 4,
+      "tournament_id": 17,
+      "session_id": null,
+      "provenance": "hand_history",
+      "level": 12,
+      "sb": 500,
+      "bb": 1000,
+      "ante": 0,
+      "hero_position": "UTG",
+      "hero_cards": [
+        "7d",
+        "2c"
+      ],
+      "street_reached": "preflop",
+      "pot_bb": "2.5",
+      "hero_delta_bb": "0.0",
+      "validation": "pass",
+      "analyzed": true,
+      "hero_decisions": 1,
+      "hidden_opponent_cards": false
+    }
+  ]
+}
