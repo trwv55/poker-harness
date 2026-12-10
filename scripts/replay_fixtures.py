@@ -41,7 +41,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from harness.analysis import analyze_hand
+from harness.analysis import analyze_hand, hand_zone
 from harness.contracts import (
     ActionKind,
     AnalysisResult,
@@ -71,7 +71,6 @@ from harness.presentation.replay_view import (
     replay_view,
     street_reached,
 )
-from harness.worker.pipeline import _hand_zone
 
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "web" / "fixtures"
@@ -587,7 +586,7 @@ def _view(case: Case) -> ReplayView:
     """
     hand = case.hand.hand.model_copy(update={"hand_index": case.hand_index})
     en = case.hand.model_copy(update={"hand": hand})
-    zone = None if case.analysis is None else _hand_zone(case.analysis, en.verdict.not_checked)
+    zone = None if case.analysis is None else hand_zone(case.analysis, en.verdict.not_checked)
     return replay_view(
         en,
         case.analysis,

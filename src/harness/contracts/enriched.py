@@ -79,6 +79,19 @@ class EnrichedHand(BaseModel):
 _DELTA_PRECISION = 6
 
 
+def stack_delta_bb(start: int, end: int, big_blind: int) -> float:
+    """Изменение стека в BB — единственная формула разности стеков, без руки.
+
+    Нужна списку рук: `GET /api/hands` читает стартовый стек героя и
+    `report.stacks_end` SQL-проекцией (полный `EnrichedHand` не десериализуется,
+    спека §5), а `HandListItem.hero_delta_bb` обязан быть тем же числом, что
+    `hero_stack_delta_bb` в реплее. Поэтому `hero_stack_delta_bb` ниже зовёт эту
+    функцию, а не повторяет деление: две формулы одной величины разошлись бы на
+    округлении и дали бы игроку два ответа на «сколько я потерял».
+    """
+    return round((end - start) / big_blind, _DELTA_PRECISION)
+
+
 def hero_stack_delta_bb(en: EnrichedHand) -> float:
     """Изменение стека героя за раздачу, в bb её уровня. Знак — его же.
 
@@ -102,4 +115,4 @@ def hero_stack_delta_bb(en: EnrichedHand) -> float:
     )
     if start is None:
         raise ValueError(f"в раздаче {hand.hand_no} нет места героя ({hand.hero_label})")
-    return round((en.report.stacks_end[hand.hero_label] - start) / hand.bb, _DELTA_PRECISION)
+    return stack_delta_bb(start, en.report.stacks_end[hand.hero_label], hand.bb)

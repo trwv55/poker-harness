@@ -16,7 +16,7 @@
 игроку (`test_a_turn_point_carries_its_numbers_without_a_best_action`).
 
 Отсюда же и зона всей руки: точка без названной линии в неё не входит
-(`worker.pipeline._hand_zone`), то есть тёрн и флоп не подписывают руку ни
+(`analysis.hand_zone`), то есть тёрн и флоп не подписывают руку ни
 «строго», ни «предполагая» — подписывать нечего.
 
 **Цены у такой точки нет.** `SpotKind.POSTFLOP` не входит в `JUDGED_SPOTS`,

@@ -66,7 +66,7 @@ from harness.agent.decision_spot import spot_agent_context, spot_tools
 from harness.agent.history import HAND_KEY, dump_history, load_history, trim_history, turns
 from harness.agent.natural_hand import natural_opinion
 from harness.agent.run import run_agent_turn
-from harness.analysis import analyze_hand
+from harness.analysis import analyze_hand, hand_zone
 from harness.analysis.natural_hand import conditional_equity
 from harness.analysis.player_stats import player_stats_by_label
 from harness.analysis.preflop import (
@@ -85,8 +85,6 @@ from harness.contracts import (
     ScanSummary,
     ValidationStatus,
     VisionCheck,
-    Zone,
-    is_judged,
 )
 from harness.contracts.decision_spot import (
     CanonicalDecisionSpot,
@@ -162,6 +160,7 @@ from harness.presentation.natural_hand import (
 __all__ = ["Deps", "Sender", "notify_reaped_failures", "run_job"]
 
 _log = structlog.get_logger(__name__)
+
 
 # Станции, показываемые игроку прогрессом. Станции `explain` больше нет:
 # формулировать в разборе раздачи нечего, а вопрос игрока проходит станцию `ask`
@@ -616,7 +615,7 @@ def _hand_analysis_msg(
         result,
         enriched,
         elapsed_s,
-        _hand_zone(result, enriched.verdict.not_checked),
+        hand_zone(result, enriched.verdict.not_checked),
         quota_left,
         quota_total,
         replay=hand_replay(enriched, stats=stats),
@@ -811,39 +810,6 @@ def _render_ranges(data_dir: Path | None, hand_id: int, result: AnalysisResult) 
             continue
         paths.append(str(path))
     return paths
-
-
-def _hand_zone(result: AnalysisResult, not_checked: Sequence[str] = ()) -> Zone | None:
-    """Зона доверия ВСЕЙ руки — из всех точек с названной линией, консервативно.
-
-    Два правила, оба из CLAUDE.md («`strict` — только когда вывод не опирается на
-    угаданный диапазон»):
-
-    * вывода нет вовсе — зоны нет, `None`. Иначе игрок получал бы самую
-      уверенную подпись продукта под разбором, в котором вывода не было;
-    * есть хоть одна точка `assuming` — вся рука `assuming`. Раньше зона бралась
-      у ПЕРВОЙ точки `ranked`, поэтому шапка «зона: строго» могла стоять над
-      строками, каждая из которых помечена «(по модели диапазонов)». Слабейшее
-      звено определяет, чему можно верить, — не самое дорогое.
-
-    Считаются точки, У КОТОРЫХ ЕСТЬ ВЫВОД: судимые (`is_judged` — они же
-    `ranked`) плюс те, что цены не несут, но называют лучшую линию, — риверная
-    точка с доказанным фолдом
-    (`test_a_proven_river_fold_puts_its_zone_in_the_status_line`). Печатаются
-    при этом ВСЕ точки раздачи: у точки без вывода зона и не показывается, и в
-    подпись руки не идёт.
-    """
-    shown = [result.points[idx] for idx in result.ranked]
-    shown += [point for point in result.points if point.best_action and not is_judged(point)]
-    zones = {point.zone for point in shown}
-    if not zones:
-        return None
-    if not_checked:
-        # Вход, часть которого проверить было нечем, не бывает «строгим»: под
-        # этой подписью продукт обещает точный расчёт, а расчёт здесь опирается
-        # на непроверенное чтение (реестр D1, ревью раунда 1, C).
-        return Zone.ASSUMING
-    return Zone.STRICT if zones == {Zone.STRICT} else Zone.ASSUMING
 
 
 # --- станция скриншота (задача 22) -------------------------------------------

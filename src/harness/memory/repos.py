@@ -17,7 +17,18 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import delete, exists, func, literal, or_, select, text, update
+from sqlalchemy import (
+    Integer,
+    cast,
+    delete,
+    exists,
+    func,
+    literal,
+    or_,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -44,6 +55,7 @@ from harness.contracts import (
     ScanSummary,
     SessionLine,
     SessionSummary,
+    ValidationStatus,
     Window,
     append_note_entry,
     is_judged,
@@ -570,6 +582,46 @@ class HandRecord:
     enriched: EnrichedHand | None
 
 
+@dataclass(frozen=True, slots=True)
+class HandSummary:
+    """Строка списка рук — только то, что нужно `HandList`, без полного JSONB.
+
+    Спека §5: список 232 рук не должен десериализовать `raw`/`canonical`/
+    `enriched` целиком. Поэтому `HandsRepo.summary_page` читает jsonb путями, а
+    этот тип несёт уже извлечённые факты. Здесь НЕТ `raw`, `canonical` или
+    `enriched` ни в каком виде: если поле понадобится списку, его надо назвать
+    путём в запросе, а не тащить документ.
+
+    `boards` и `last_action_street` — сырьё правила «до какой улицы дошла
+    раздача»: саму улицу называет `presentation.replay_view.street_reached_from`
+    (единственная формулировка), а не SQL и не API. `hero_stack`/
+    `hero_stack_end` — тоже сырьё: разность стеков в BB считает
+    `contracts.enriched.stack_delta_bb`, чтобы список и реплей не разошлись.
+    """
+
+    hand_id: int
+    session_id: int
+    tournament_id: int | None
+    provenance: Provenance
+    hand_no: str
+    hand_index: int | None
+    level: int
+    sb: int
+    bb: int
+    ante: int
+    hero_label: str
+    hero_position: str | None
+    hero_cards: list[str]
+    boards: Mapping[str, list[str]]
+    last_action_street: str | None
+    final_pot: int
+    hero_stack: int | None
+    hero_stack_end: int | None
+    validation: ValidationStatus
+    analyzed: bool
+    hero_decisions: int
+
+
 class HandsRepo:
     """`hands`: raw/canonical/enriched — три чекпоинта одной строки, не три таблицы."""
 
@@ -621,6 +673,16 @@ class HandsRepo:
         record = await self._get_row(hand_id)
         return self._to_record(record)
 
+    async def find(self, hand_id: int) -> HandRecord | None:
+        """Рука по номеру — или `None`, если её нет.
+
+        Отдельно от `get` для одного читателя: `GET /api/hands/{id}` обязан
+        ответить конвертом `not_found`, а не исключением. `get` оставлен
+        строгим, потому что воркер на пропавшей руке обязан упасть громко.
+        """
+        record = await self.db.get(Hand, hand_id)
+        return None if record is None else self._to_record(record)
+
     async def list_by_tournament(self, tournament_id: int) -> list[HandRecord]:
         """Все руки турнира, в порядке вставки (задача 18: тот же порядок, в
         котором их отдал `parse_file` — резюме читает `hand_index` руки N по
@@ -636,6 +698,144 @@ class HandsRepo:
         """
         stmt = select(func.count()).select_from(Hand).where(Hand.tournament_id == tournament_id)
         return int(await self.db.scalar(stmt) or 0)
+
+    async def summary_page(
+        self,
+        *,
+        tournament_id: int | None = None,
+        session_id: int | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> tuple[int, list[HandSummary]]:
+        """Страница списка рук: `(total, items)` без чтения полного JSONB.
+
+        Спека §5: «список рук не должен десериализовать `raw`/`canonical`/
+        `enriched` целиком». Здесь колонки читаются ПУТЯМИ: из `canonical` —
+        `hand_no`, поля шапки, `boards`, `actions[-1].street`, `dealt[hero]` и
+        место героя; из `enriched` — `final_pot`, `stacks_end` героя,
+        `verdict.status` и `report.decision_points`. `raw` не читается ВООБЩЕ:
+        списку он не нужен, а `GET /api/hands/{id}` читает документы целиком,
+        потому что собирает из них `ReplayView`.
+
+        **Только дошедшие до чекпоинтов руки.** `HandListItem` требует
+        `street_reached`, `pot_bb` и `validation`, а у строки без
+        `canonical`/`enriched` их честно нет. Такие руки не «пустая строка
+        списка», а незавершённый конвейер, и `GET /api/hands/{id}` отвечает на
+        них `no_canonical`/`no_enriched`. Тот же фильтр стоит в счётчике, иначе
+        `total` разошёлся бы с числом строк.
+
+        **Порядок — `hands.id`** (порядок файла, спека §5), а не `hand_index`:
+        индекс проставляет воркер и у старых рук он `NULL`.
+
+        Место героя достаётся `LEFT JOIN LATERAL jsonb_array_elements(...)` с
+        условием в `ON`, а не в `WHERE`: рука без места героя остаётся в списке
+        (как и в счётчике), а не молча выпадает из страницы.
+
+        Эти два чтения (count и страница) — не транзакционный снимок: между ними
+        может появиться новая рука, и `total` окажется на единицу больше
+        страницы. Для read-only dev-списка это то же, что пагинация, — не
+        расхождение контракта; отдельная транзакция на страницу не нужна.
+        """
+        filters: list[Any] = [
+            Hand.canonical.is_not(None),
+            Hand.enriched.is_not(None),
+        ]
+        if tournament_id is not None:
+            filters.append(Hand.tournament_id == tournament_id)
+        if session_id is not None:
+            filters.append(Hand.session_id == session_id)
+        total = int(
+            await self.db.scalar(
+                select(func.count()).select_from(Hand).where(*filters)
+            )
+            or 0
+        )
+
+        hero_label = Hand.canonical["hero_label"].astext
+        seats = (
+            func.jsonb_array_elements(Hand.canonical["players"])
+            .table_valued("value")
+            .lateral()
+            .alias("hero_seat")
+        )
+        seat = seats.c.value
+        stmt = (
+            select(
+                Hand.id.label("hand_id"),
+                Hand.session_id.label("session_id"),
+                Hand.tournament_id.label("tournament_id"),
+                Hand.provenance.label("provenance"),
+                Hand.canonical["hand_no"].astext.label("hand_no"),
+                cast(Hand.canonical["hand_index"].astext, Integer).label("hand_index"),
+                cast(Hand.canonical["level"].astext, Integer).label("level"),
+                cast(Hand.canonical["sb"].astext, Integer).label("sb"),
+                cast(Hand.canonical["bb"].astext, Integer).label("bb"),
+                cast(Hand.canonical["ante"].astext, Integer).label("ante"),
+                hero_label.label("hero_label"),
+                seat.op("->>")("position").label("hero_position"),
+                cast(seat.op("->>")("stack"), Integer).label("hero_stack"),
+                Hand.canonical["dealt"].op("->")(hero_label).label("hero_cards"),
+                Hand.canonical["boards"].label("boards"),
+                (Hand.canonical["actions"].op("->")(literal(-1)))
+                .op("->>")("street")
+                .label("last_action_street"),
+                cast(Hand.enriched["report"]["final_pot"].astext, Integer).label(
+                    "final_pot"
+                ),
+                cast(
+                    Hand.enriched["report"]["stacks_end"].op("->>")(hero_label),
+                    Integer,
+                ).label("hero_stack_end"),
+                Hand.enriched["verdict"]["status"].astext.label("validation"),
+                func.coalesce(
+                    func.jsonb_array_length(
+                        Hand.enriched["report"]["decision_points"]
+                    ),
+                    0,
+                ).label("hero_decisions"),
+                select(Analysis.id)
+                .where(Analysis.hand_id == Hand.id)
+                .exists()
+                .label("analyzed"),
+            )
+            .select_from(Hand)
+            .join(
+                seats,
+                seat.op("->>")("label") == hero_label,
+                isouter=True,
+            )
+            .where(*filters)
+            .order_by(Hand.id)
+            .limit(limit)
+            .offset(offset)
+        )
+        rows = (await self.db.execute(stmt)).all()
+        return total, [
+            HandSummary(
+                hand_id=row.hand_id,
+                session_id=row.session_id,
+                tournament_id=row.tournament_id,
+                provenance=Provenance(row.provenance),
+                hand_no=row.hand_no,
+                hand_index=row.hand_index,
+                level=row.level,
+                sb=row.sb,
+                bb=row.bb,
+                ante=row.ante,
+                hero_label=row.hero_label,
+                hero_position=row.hero_position,
+                hero_cards=list(row.hero_cards or []),
+                boards=dict(row.boards or {}),
+                last_action_street=row.last_action_street,
+                final_pot=row.final_pot,
+                hero_stack=row.hero_stack,
+                hero_stack_end=row.hero_stack_end,
+                validation=ValidationStatus(row.validation),
+                analyzed=bool(row.analyzed),
+                hero_decisions=int(row.hero_decisions or 0),
+            )
+            for row in rows
+        ]
 
     async def find_by_hand_no(self, session_id: int, hand_no: str) -> HandRecord | None:
         """Рука по номеру раздачи внутри сессии — вход станции `deep_dive`
@@ -1035,6 +1235,22 @@ class AnalysesRepo:
         return (await HandsRepo(self.db).get(record.hand_id)).enriched
 
 
+@dataclass(frozen=True, slots=True)
+class TournamentSummary:
+    """Строка списка турниров — то, из чего экран выбирает вход в реплеер.
+
+    `hands_total` — число рук, ДОШЕДШИХ до чекпоинтов `canonical`/`enriched`:
+    ровно те, что вернёт `HandsRepo.summary_page` по этому турниру. Считать все
+    строки `hands` значило бы обещать «рука 3 из 232» там, где список покажет
+    231 — незавершённая рука в список не попадает (см. `HandSummary`).
+    """
+
+    id: int
+    source_file: str
+    session_id: int
+    hands_total: int
+
+
 class TournamentsRepo:
     """`tournaments`: HH-вход и сводка скана (задача 18, встык с `hh_scan`).
 
@@ -1066,6 +1282,57 @@ class TournamentsRepo:
             Tournament.session_id == session_id, Tournament.source_file == source_file
         )
         return await self.db.scalar(stmt)
+
+    async def summary_page(
+        self, *, limit: int = 50, offset: int = 0
+    ) -> tuple[int, list[TournamentSummary]]:
+        """Страница турниров: `(total, items)`, свежие первыми.
+
+        `total` — число турниров, а `items` — запрошенная страница (спека §5,
+        `GET /api/tournaments`: экран без бота выбирает вход в список рук).
+        Порядок — `tournaments.id DESC`, потому что выбирают обычно последний
+        загруженный файл; порядок рук внутри турнира при этом остаётся
+        `hands.id` (порядок файла).
+
+        `hands_total` считается коррелированным подзапросом по тем же
+        условиям, что `HandsRepo.summary_page` (рука дошла до чекпоинтов):
+        несогласованный счётчик дал бы «рука k из M» с неверным M.
+        """
+        total = int(
+            await self.db.scalar(select(func.count()).select_from(Tournament)) or 0
+        )
+        hands_total = (
+            select(func.count())
+            .select_from(Hand)
+            .where(
+                Hand.tournament_id == Tournament.id,
+                Hand.canonical.is_not(None),
+                Hand.enriched.is_not(None),
+            )
+            .correlate(Tournament)
+            .scalar_subquery()
+        )
+        stmt = (
+            select(
+                Tournament.id.label("id"),
+                Tournament.source_file.label("source_file"),
+                Tournament.session_id.label("session_id"),
+                hands_total.label("hands_total"),
+            )
+            .order_by(Tournament.id.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        rows = (await self.db.execute(stmt)).all()
+        return total, [
+            TournamentSummary(
+                id=row.id,
+                source_file=row.source_file,
+                session_id=row.session_id,
+                hands_total=int(row.hands_total or 0),
+            )
+            for row in rows
+        ]
 
     async def save_scan_summary(self, tournament_id: int, summary: ScanSummary) -> None:
         record = await self._get_row(tournament_id)

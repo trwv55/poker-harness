@@ -247,7 +247,7 @@ def _findings(summary: ScanSummary, past_summaries: Sequence[ScanSummary]) -> li
 
     Зона находки — слабейшая из зон её точек: хоть одна «предполагая» — вся
     находка «предполагая». Правило то же, что у зоны всей руки
-    (`worker.pipeline._hand_zone`): чему можно верить, определяет слабейшее
+    (`analysis.hand_zone`): чему можно верить, определяет слабейшее
     звено, а не самое дорогое.
     """
     groups: dict[tuple[str, str, str], list[ScanItem]] = {}

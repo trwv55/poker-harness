@@ -56,6 +56,26 @@ git config core.hooksPath .githooks
 `daily-classic-146.txt` и `pko-bounty-172.txt` (числа в именах — количество рук,
 которое ожидает сетка).
 
+### Веб-реплеер (только dev)
+
+Реплеер — отдельное веб-приложение (`web/`) и read-only API (`harness.api`). Доступ
+только для роли dev (`players.is_dev`): ссылок из бота и токенов в v1 нет, сервер
+слушает `127.0.0.1` и в docker-compose не добавляется — публичный контур без
+авторизации запрещён.
+
+```bash
+# API: 127.0.0.1:8017, статику web/dist отдаёт, если она собрана
+uv run uvicorn harness.api.main:app --port 8017 --reload
+
+# интерфейс с горячей перезагрузкой: Vite проксирует /api на 8017
+cd web && pnpm install && pnpm dev
+```
+
+Переменные: `REPLAYER_CORS_ORIGINS` (по умолчанию `http://localhost:5173`),
+`REPLAYER_WEB_DIST` (по умолчанию `web/dist`), `REPLAYER_HOST`/`REPLAYER_PORT`
+(по умолчанию `127.0.0.1`/`8017`). Контракт, состояния экрана и критерии приёмки —
+в [спеке реплеера](superpowers/specs/2026-12-09-replayer-web-spec.md).
+
 ## Модель агента и хостер OpenRouter
 
 Модель выбирается в `.env` (настоящий ключ не коммитится):

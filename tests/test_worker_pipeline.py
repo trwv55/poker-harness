@@ -52,6 +52,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from harness.analysis import analyze_hand
+from harness.analysis import hand_zone as _hand_zone
 from harness.contracts import (
     AnalysisResult,
     Assumption,
@@ -89,7 +90,6 @@ from harness.worker.pipeline import (
     HandDataMissing,
     SourceFileUnavailable,
     _hand_analysis_msg,
-    _hand_zone,
     _public_failure_reason,
     notify_reaped_failures,
     run_job,

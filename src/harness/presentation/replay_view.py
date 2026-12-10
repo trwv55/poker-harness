@@ -45,7 +45,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 
 from harness.contracts.analysis import (
     AnalysisResult,
@@ -77,8 +77,10 @@ from harness.explanation.hand_replay import bb, signed_bb
 __all__ = [
     "bb_text",
     "opponent_cards_hidden",
+    "provenance_hides_opponent_cards",
     "replay_view",
     "street_reached",
+    "street_reached_from",
 ]
 
 # Точность разности стеков — та же, что у `hero_stack_delta_bb` (`_DELTA_PRECISION`
@@ -126,6 +128,17 @@ def bb_text(value_chips: int, big_blind: int) -> str:
     return bb(value_chips, big_blind).removesuffix(".0")
 
 
+def provenance_hides_opponent_cards(provenance: Provenance) -> bool:
+    """Правило «карты оппонентов скрыты» — по ОДНОМУ провенансу, без руки.
+
+    Нужно списку рук: `GET /api/hands` строит `HandListItem` из SQL-проекции и
+    целой `CanonicalHand` не имеет, а `hidden_opponent_cards` обязан отвечать тем
+    же правилом, что `SeatView.cards_hidden` в реплее. Вторая копия `provenance
+    is Provenance.SCREENSHOT` разошлась бы с этой при первом же новом источнике.
+    """
+    return provenance is Provenance.SCREENSHOT
+
+
 def opponent_cards_hidden(hand: CanonicalHand) -> bool:
     """Источник не показывает карт оппонентов никогда — это скриншот.
 
@@ -135,7 +148,24 @@ def opponent_cards_hidden(hand: CanonicalHand) -> bool:
     соперника бывают известны (вскрытие), у скрина их в данных нет вовсе
     (`test_a_screenshot_hides_the_opponents_cards_and_a_hand_history_does_not`).
     """
-    return hand.provenance is Provenance.SCREENSHOT
+    return provenance_hides_opponent_cards(hand.provenance)
+
+
+def street_reached_from(
+    boards: Mapping[Street, Sequence[str]], last_action_street: Street | None
+) -> Street:
+    """Та же улица, но по частям: `boards` и улица последнего действия.
+
+    Списку рук (`GET /api/hands`) `CanonicalHand` целиком недоступен — он читает
+    jsonb по путям, а не десериализует канон (спека §5). Поэтому правило живёт
+    здесь ОДИН раз, а `street_reached` ниже передаёт сюда те же два факта из
+    руки. Вторая реализация «самой поздней улицы» в SQL разошлась бы с реплеем
+    молча.
+    """
+    seen: list[Street] = [street for street in boards if boards[street]]
+    if last_action_street is not None:
+        seen.append(last_action_street)
+    return max(seen, key=_street_index, default=Street.PREFLOP)
 
 
 def street_reached(hand: CanonicalHand) -> Street:
@@ -147,10 +177,9 @@ def street_reached(hand: CanonicalHand) -> Street:
     доходит до флопа действием (`test_the_street_reached_is_the_latest_of_board_
     and_last_action`). Меньше префлопа не бывает: пост блайндов — не улица.
     """
-    seen: list[Street] = [street for street in Street if hand.boards.get(street)]
-    if hand.actions:
-        seen.append(hand.actions[-1].street)
-    return max(seen, key=_street_index, default=Street.PREFLOP)
+    return street_reached_from(
+        hand.boards, hand.actions[-1].street if hand.actions else None
+    )
 
 
 def _street_index(street: Street) -> int:

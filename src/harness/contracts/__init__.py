@@ -95,6 +95,7 @@ from harness.contracts.enriched import (
     ValidationStatus,
     Verdict,
     hero_stack_delta_bb,
+    stack_delta_bb,
 )
 from harness.contracts.explanation import (
     PointText,
@@ -348,6 +349,7 @@ __all__ = [
     "parse_note_colors",
     "postflop_line_detail",
     "river_call_detail",
+    "stack_delta_bb",
     "turn_flop_call_detail",
     "went_to_showdown",
 ]
